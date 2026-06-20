@@ -1,0 +1,59 @@
+<div class="appointment-container">
+  <h2 class="heading">Book a Doctor</h2>
+
+  <form [formGroup]="appointmentForm" (ngSubmit)="bookAppointment()">
+    <div class="form-group">
+      <label>Name:</label>
+      <input type="text" formControlName="name" class="form-control" placeholder="Enter your name" />
+      <small *ngIf="appointmentForm.get('name')?.invalid && appointmentForm.get('name')?.touched" class="text-danger">
+        Name is required.
+      </small>
+    </div>
+
+    <div class="form-group">
+      <label>Email:</label>
+      <input type="email" formControlName="email" class="form-control" placeholder="Enter your email" />
+      <small *ngIf="appointmentForm.get('email')?.invalid && appointmentForm.get('email')?.touched" class="text-danger">
+        Enter a valid email.
+      </small>
+    </div>
+
+    <div class="form-group">
+      <label>Phone:</label>
+      <input type="text" formControlName="phone" class="form-control" placeholder="Enter phone number" />
+      <small *ngIf="appointmentForm.get('phone')?.invalid && appointmentForm.get('phone')?.touched" class="text-danger">
+        Enter a valid 10-digit phone number.
+      </small>
+    </div>
+
+    <div class="form-group">
+      <label>Date:</label>
+      <input type="date" formControlName="date" class="form-control" />
+      <small *ngIf="appointmentForm.get('date')?.invalid && appointmentForm.get('date')?.touched" class="text-danger">
+        Please select a date.
+      </small>
+    </div>
+
+    <div class="form-group">
+      <label>Time:</label>
+      <input type="time" formControlName="time" class="form-control" />
+      <small *ngIf="appointmentForm.get('time')?.invalid && appointmentForm.get('time')?.touched" class="text-danger">
+        Please select a time.
+      </small>
+    </div>
+
+    <div class="form-group">
+      <label>Doctor:</label>
+      <select formControlName="doctor" class="form-control">
+        <option value="" disabled>Select a doctor</option>
+        <option *ngFor="let d of doctors" [value]="d.name">{{ d.name }}</option>
+      </select>
+      <small *ngIf="appointmentForm.get('doctor')?.invalid && appointmentForm.get('doctor')?.touched"
+        class="text-danger">
+        Please select a doctor.
+      </small>
+    </div>
+
+    <button class="btn btn-primary w-100" type="submit">Book Appointment</button>
+  </form>
+</div>

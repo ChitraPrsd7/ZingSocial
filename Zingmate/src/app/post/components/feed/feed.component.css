@@ -1,0 +1,399 @@
+/* feed.component.css */
+
+/* ===================== PAGE WRAPPER ===================== */
+.page-wrapper {
+  display: flex;
+  min-height: calc(100vh - 60px);
+  margin-top: 60px; /* Header height */
+  background-color: #F9FAFB;
+}
+
+/* ===================== CENTER FEED (SCROLLABLE) ===================== */
+.feed-main {
+  flex: 1;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+  overflow-y: auto;
+  height: calc(100vh - 60px);
+}
+
+.feed-main::-webkit-scrollbar {
+  width: 8px;
+}
+
+.feed-main::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.feed-main::-webkit-scrollbar-thumb {
+  background: #D1D5DB;
+  border-radius: 4px;
+}
+
+.feed-main::-webkit-scrollbar-thumb:hover {
+  background: #9CA3AF;
+}
+
+.feed-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.center-spinner {
+  margin: 3rem auto;
+}
+
+.empty-feed {
+  text-align: center;
+  padding: 4rem 2rem;
+  background: white;
+  border-radius: 16px;
+  border: 1px solid #E5E7EB;
+}
+
+.empty-feed i {
+  font-size: 4rem;
+  color: #D1D5DB;
+  margin-bottom: 1rem;
+}
+
+.empty-feed p {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: #6B7280;
+  margin: 0.5rem 0;
+}
+
+.empty-feed small {
+  color: #9CA3AF;
+  font-size: 0.875rem;
+}
+
+/* ===================== RIGHT SIDEBAR (INDEPENDENTLY SCROLLABLE) ===================== */
+.right-sidebar {
+  width: 360px;
+  height: calc(100vh - 60px);
+  position: sticky;
+  top: 60px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 1.5rem 1rem;
+}
+
+.right-sidebar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.right-sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.right-sidebar::-webkit-scrollbar-thumb {
+  background: #D1D5DB;
+  border-radius: 3px;
+}
+
+.right-sidebar::-webkit-scrollbar-thumb:hover {
+  background: #9CA3AF;
+}
+
+.sidebar-content {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* ===================== SUGGESTIONS CARD ===================== */
+.suggestions-card {
+  background: white;
+  border-radius: 16px;
+  border: 1px solid #E5E7EB;
+  overflow: hidden;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid #F3F4F6;
+}
+
+.card-header h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #1F2937;
+  margin: 0;
+}
+
+.see-all-btn {
+  background: none;
+  border: none;
+  color: #6366F1;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+  transition: color 0.2s;
+}
+
+.see-all-btn:hover {
+  color: #4F46E5;
+}
+
+.suggestions-list {
+  padding: 0.5rem 0;
+}
+
+.suggestion-item {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.875rem 1.5rem;
+  transition: background-color 0.2s;
+}
+
+.suggestion-item:hover {
+  background-color: #F9FAFB;
+}
+
+.user-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  cursor: pointer;
+  border: 2px solid #E5E7EB;
+  transition: border-color 0.2s;
+}
+
+.user-avatar:hover {
+  border-color: #6366F1;
+}
+
+.user-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.user-name {
+  font-size: 0.938rem;
+  font-weight: 600;
+  color: #1F2937;
+  cursor: pointer;
+  transition: color 0.2s;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.user-name:hover {
+  color: #6366F1;
+}
+
+.mutual-friends {
+  font-size: 0.813rem;
+  color: #6B7280;
+  margin-top: 0.125rem;
+}
+
+.connect-btn, .sent-btn {
+  padding: 0.5rem 1.25rem;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.connect-btn {
+  background: #6366F1;
+  color: white;
+}
+
+.connect-btn:hover:not(:disabled) {
+  background: #4F46E5;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+}
+
+.connect-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.sent-btn {
+  background: #F3F4F6;
+  color: #6B7280;
+  cursor: default;
+}
+
+.no-suggestions {
+  text-align: center;
+  padding: 2rem 1rem;
+  color: #9CA3AF;
+}
+
+.no-suggestions i {
+  font-size: 2.5rem;
+  margin-bottom: 0.5rem;
+  opacity: 0.5;
+}
+
+.no-suggestions p {
+  font-size: 0.875rem;
+  margin: 0;
+}
+
+/* ===================== SPONSORED CARD ===================== */
+.sponsored-card {
+  background: white;
+  border-radius: 16px;
+  border: 1px solid #E5E7EB;
+  overflow: hidden;
+}
+
+.sponsored-badge {
+  background: #F3F4F6;
+  color: #6B7280;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.25rem 0.625rem;
+  border-radius: 4px;
+}
+
+.sponsored-list {
+  padding: 0.5rem 0;
+}
+
+.sponsored-item {
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid #F3F4F6;
+}
+
+.sponsored-item:last-child {
+  border-bottom: none;
+}
+
+.sponsored-image-wrapper {
+  width: 100%;
+  height: 160px;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 0.875rem;
+}
+
+.sponsored-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sponsored-content h4 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #1F2937;
+  margin: 0 0 0.5rem 0;
+}
+
+.sponsored-content p {
+  font-size: 0.875rem;
+  color: #6B7280;
+  margin: 0 0 0.75rem 0;
+  line-height: 1.5;
+}
+
+.sponsored-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #6366F1;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: gap 0.2s;
+}
+
+.sponsored-link:hover {
+  gap: 0.75rem;
+}
+
+.sponsored-link i {
+  font-size: 0.75rem;
+}
+
+/* ===================== FOOTER SECTION ===================== */
+.footer-section {
+  padding: 1.5rem;
+  background: white;
+  border-radius: 16px;
+  border: 1px solid #E5E7EB;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.footer-links a {
+  color: #6B7280;
+  font-size: 0.813rem;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.footer-links a:hover {
+  color: #6366F1;
+}
+
+.copyright {
+  color: #9CA3AF;
+  font-size: 0.75rem;
+}
+
+/* ===================== RESPONSIVE DESIGN ===================== */
+
+@media (max-width: 1280px) {
+  .right-sidebar {
+    width: 320px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .right-sidebar {
+    display: none;
+  }
+  
+  .feed-main {
+    max-width: 100%;
+    padding: 1.5rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .page-wrapper {
+    margin-top: 60px;
+  }
+  
+  .feed-main {
+    height: calc(100vh - 120px); /* Account for header + bottom nav */
+    padding: 1rem;
+  }
+  
+  .feed-container {
+    gap: 1rem;
+    padding-bottom: 80px; /* Space for bottom nav */
+  }
+}
+
+@media (max-width: 480px) {
+  .feed-main {
+    padding: 0.75rem;
+  }
+}

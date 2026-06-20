@@ -1,0 +1,98 @@
+<!-- app-header.component.html -->
+<header class="app-header">
+  <div class="header-content">
+    <!-- Logo -->
+    <div class="logo" (click)="navigateHome()">
+      <img src="assets/logo.png" alt="">
+    </div>
+
+    <!-- Search Bar -->
+    <div class="search-container" [ngClass]="{'active': isSearchOpen}">
+
+      <input type="text" placeholder="Search Zingmate..." class="search-input" [formControl]="searchQueryControl"
+        (focus)="isSearchOpen = true" />
+
+      <!-- Search Result Dropdown -->
+      <div class="search-results"
+        *ngIf="isSearchOpen && (searchResults.length > 0 || loading || searchQueryControl.value)">
+
+        <div class="search-loading" *ngIf="loading">
+          <i class="fas fa-spinner fa-spin"></i> Searching...
+        </div>
+
+        <div class="search-result-item" *ngFor="let user of searchResults" (click)="selectUser(user.id)">
+          <img [src]="getImageUrl(user.profilePicture)" class="user-avatar" />
+          <div class="user-info">
+            <span>{{ user.displayName }}</span>
+            <!-- <small>@{{ user.userHandle }}</small> -->
+          </div>
+        </div>
+
+        <div class="search-empty" *ngIf="!loading && searchResults.length === 0 && searchQueryControl.value">
+          No results for "{{ searchQueryControl.value }}"
+        </div>
+      </div>
+    </div>
+
+
+    <!-- Right Actions -->
+    <div class="header-actions">
+      <button class="icon-btn" (click)="navigateHome()">
+        <svg viewBox="0 0 24 24">
+          <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
+        </svg>
+      </button>
+
+
+
+      <button class="icon-btn" [matMenuTriggerFor]="messagesMenu">
+        <svg viewBox="0 0 24 24">
+          <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z" />
+        </svg>
+        <span class="badge" *ngIf="unreadMessages > 0">{{unreadMessages}}</span>
+      </button>
+
+      <button class="icon-btn" [matMenuTriggerFor]="notificationsMenu">
+        <svg viewBox="0 0 24 24">
+          <path d="M18 8A6 6 0 1 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0" />
+        </svg>
+        <span class="badge" *ngIf="notifications > 0">{{notifications}}</span>
+      </button>
+
+      <button class="profile-btn" [matMenuTriggerFor]="profileMenu" (click)="navigateToProfile()">
+        <img [src]="getImageUrl(currentUser?.profilePicture)" alt="Profile" class="profile-avatar" />
+      </button>
+
+      <button class="logout-btn" (click)="logout()">
+        <svg viewBox="0 0 24 24">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Messages Menu -->
+<mat-menu #messagesMenu="matMenu" class="custom-menu">
+  <div class="menu-header">
+    <h3>Messages</h3>
+  </div>
+  <div class="menu-content">
+    <p class="empty-text">No new messages</p>
+  </div>
+</mat-menu>
+
+<!-- Notifications Menu -->
+<mat-menu #notificationsMenu="matMenu" class="custom-menu">
+  <div class="menu-header">
+    <h3>Notifications</h3>
+  </div>
+  <div class="menu-content">
+    <p class="empty-text">No new notifications</p>
+  </div>
+</mat-menu>
+
+<!-- Profile Menu -->
+<mat-menu #profileMenu="matMenu" class="custom-menu">
+
+</mat-menu>

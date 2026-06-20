@@ -1,0 +1,43 @@
+<!-- src/app/friendship/send-request/send-request.component.html -->
+<div class="min-h-screen bg-gray-100 dark:bg-gray-900 py-8">
+  <div class="container mx-auto px-4 max-w-md">
+    <h1 class="text-3xl font-bold text-gray-800 dark:text-white mb-6">Send Friend Request</h1>
+
+    <!-- Form -->
+    <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
+      <div class="mb-4">
+        <label for="receiverUserHandle" class="block text-sm font-medium text-gray-700 dark:text-gray-200">
+          User Handle
+        </label>
+        <input
+          type="text"
+          id="receiverUserHandle"
+          [(ngModel)]="receiverUserHandle"
+          class="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
+          placeholder="Enter user handle (e.g., john.doe)"
+          [disabled]="loading"
+        />
+      </div>
+
+      <!-- Success Message -->
+      <div *ngIf="successMessage" class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mb-4 rounded">
+        {{ successMessage }}
+      </div>
+
+      <!-- Error Message -->
+      <div *ngIf="errorMessage" class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-4 rounded">
+        {{ errorMessage }}
+      </div>
+
+      <!-- Submit Button -->
+      <button
+        (click)="sendRequest()"
+        [disabled]="loading"
+        class="w-full bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition flex items-center justify-center"
+      >
+        <span *ngIf="loading" class="animate-spin mr-2">⏳</span>
+        {{ loading ? 'Sending...' : 'Send Request' }}
+      </button>
+    </div>
+  </div>
+</div>

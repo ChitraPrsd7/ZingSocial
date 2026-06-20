@@ -1,0 +1,12 @@
+<app-header></app-header>
+
+<div class="base-container">
+  <app-sidebar 
+    [isOpen]="sidebarOpen" 
+    (sidebarToggled)="onSidebarToggle($event)">
+  </app-sidebar>
+  
+  <main class="main-content" [class.sidebar-open]="sidebarOpen">
+    <router-outlet></router-outlet>
+  </main>
+</div>

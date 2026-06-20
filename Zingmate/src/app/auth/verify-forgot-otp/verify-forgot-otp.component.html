@@ -1,0 +1,45 @@
+<!-- src/app/auth/verify-forgot-otp/verify-forgot-otp.component.html (Unchanged) -->
+<app-header></app-header>
+<div class="container">
+  <div class="card">
+    <h2>Reset Your Password</h2>
+    <p class="subtitle">Enter the OTP sent to your email and set a new password.</p>
+
+
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      <div class="form-group">
+        <label for="otp">OTP</label>
+        <input
+          id="otp"
+          formControlName="otp"
+          type="text"
+          placeholder="Enter 6-digit OTP"
+          [class.invalid]="form.get('otp')?.invalid && form.get('otp')?.touched"
+        />
+        <div *ngIf="form.get('otp')?.invalid && form.get('otp')?.touched" class="error-text">
+          Please enter a valid 6-digit OTP.
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="newPassword">New Password</label>
+        <input
+          id="newPassword"
+          formControlName="newPassword"
+          type="password"
+          placeholder="Enter new password (min 6 characters)"
+          [class.invalid]="form.get('newPassword')?.invalid && form.get('newPassword')?.touched"
+        />
+        <div *ngIf="form.get('newPassword')?.invalid && form.get('newPassword')?.touched" class="error-text">
+          Password must be at least 6 characters long.
+        </div>
+      </div>
+      <button type="submit" class="btn primary" [disabled]="form.invalid || isLoading">
+        {{ isLoading ? 'Processing...' : 'Reset Password' }}
+      </button>
+      <button type="button" class="btn secondary" (click)="onResendOtp()" [disabled]="isLoading">
+        {{ isLoading ? 'Processing...' : 'Resend OTP' }}
+      </button>
+    </form>
+  </div>
+</div>

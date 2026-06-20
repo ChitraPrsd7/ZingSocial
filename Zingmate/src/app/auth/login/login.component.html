@@ -1,0 +1,166 @@
+<!-- src/app/auth/login/login.component.html (Unchanged, provided for completeness) -->
+<div class="container">
+  <!-- Left side -->
+  <div class="left-side">
+    <img src="assets/logo.png" alt="Zingmate" class="logo-img" />
+    <p class="tagline">Connect to the world around you on Zingmate.</p>
+  </div>
+
+  <!-- Right side -->
+  <div class="right-side">
+    <!-- Login Card -->
+    <div *ngIf="!showSignupForm" class="login-card">
+      <form [formGroup]="loginForm" (ngSubmit)="onLogin()">
+        <div class="input-group">
+          <input type="text" formControlName="email" placeholder="Email or phone number" />
+          <div *ngIf="loginForm.get('email')?.invalid && loginForm.get('email')?.touched" class="error">
+            {{ getErrorMessage('email', loginForm) }}
+          </div>
+        </div>
+
+        <div class="input-group">
+          <input type="password" formControlName="password" placeholder="Password" />
+          <div *ngIf="loginForm.get('password')?.invalid && loginForm.get('password')?.touched" class="error">
+            {{ getErrorMessage('password', loginForm) }}
+          </div>
+        </div>
+
+        <button type="submit" class="login-btn" [disabled]="loginForm.invalid">Log In</button>
+        <a routerLink="/auth/forgot-password" class="forgot-password">Forgotten password?</a>
+      </form>
+      <hr />
+      <button class="signup-btn" (click)="toggleSignupForm()">Create New Account</button>
+    </div>
+
+    <!-- Facebook-style Signup Card -->
+    <div *ngIf="showSignupForm" class="signup-card">
+      <div class="signup-header">
+        <h3>Create a new account</h3>
+        <p>It's quick and easy.</p>
+      </div>
+
+      <form [formGroup]="signupForm" (ngSubmit)="onSignup()">
+        <!-- Name Row -->
+        <div class="form-row">
+          <div class="input-group">
+            <input type="text" formControlName="firstName" placeholder="First name" class="name-input" />
+            <div *ngIf="signupForm.get('firstName')?.invalid && signupForm.get('firstName')?.touched" class="error">
+              {{ getErrorMessage('firstName', signupForm) }}
+            </div>
+          </div>
+          <div class="input-group">
+            <input type="text" formControlName="lastName" placeholder="Last name" class="name-input" />
+            <div *ngIf="signupForm.get('lastName')?.invalid && signupForm.get('lastName')?.touched" class="error">
+              {{ getErrorMessage('lastName', signupForm) }}
+            </div>
+          </div>
+        </div>
+
+        <!-- Birthday Section -->
+        <div class="birthday-section">
+          <label class="birthday-label">
+            Birthday
+            <span class="info-icon"
+              title="Providing your birthday helps make sure you get the right Facebook experience for your age.">ⓘ</span>
+          </label>
+          <div class="birthday-row">
+            <select formControlName="birthMonth" class="birthday-select">
+              <option value="">Month</option>
+              <option *ngFor="let month of months" [value]="month.value">{{ month.name }}</option>
+            </select>
+            <select formControlName="birthDay" class="birthday-select">
+              <option value="">Day</option>
+              <option *ngFor="let day of days" [value]="day">{{ day }}</option>
+            </select>
+            <select formControlName="birthYear" class="birthday-select">
+              <option value="">Year</option>
+              <option *ngFor="let year of years" [value]="year">{{ year }}</option>
+            </select>
+          </div>
+          <div
+            *ngIf="(signupForm.get('birthMonth')?.invalid || signupForm.get('birthDay')?.invalid || signupForm.get('birthYear')?.invalid) && 
+                      (signupForm.get('birthMonth')?.touched || signupForm.get('birthDay')?.touched || signupForm.get('birthYear')?.touched)"
+            class="error birthday-error">
+            Please select your full birthdate.
+          </div>
+        </div>
+
+        <!-- Gender Section -->
+        <div class="gender-section">
+          <label class="gender-label">
+            Gender
+            <span class="info-icon" title="You can change who sees your gender on your profile later.">ⓘ</span>
+          </label>
+          <div class="gender-row">
+            <div class="gender-option">
+              <label class="radio-label">
+                <span>Female</span>
+                <input type="radio" formControlName="gender" value="female" />
+                <span class="radio-custom"></span>
+              </label>
+            </div>
+            <div class="gender-option">
+              <label class="radio-label">
+                <span>Male</span>
+                <input type="radio" formControlName="gender" value="male" />
+                <span class="radio-custom"></span>
+              </label>
+            </div>
+            <div class="gender-option">
+              <label class="radio-label">
+                <span>Other</span>
+                <input type="radio" formControlName="gender" value="other" />
+                <span class="radio-custom"></span>
+              </label>
+            </div>
+          </div>
+          <div *ngIf="signupForm.get('gender')?.invalid && signupForm.get('gender')?.touched"
+            class="error gender-error">
+            Please select your gender.
+          </div>
+        </div>
+
+        <!-- Email -->
+        <div class="input-group">
+          <input type="email" formControlName="email" placeholder="Mobile number or email" class="full-width-input" />
+          <div *ngIf="signupForm.get('email')?.invalid && signupForm.get('email')?.touched" class="error">
+            {{ getErrorMessage('email', signupForm) }}
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="input-group">
+          <input type="password" formControlName="password" placeholder="New password" class="full-width-input" />
+          <div *ngIf="signupForm.get('password')?.invalid && signupForm.get('password')?.touched" class="error">
+            {{ getErrorMessage('password', signupForm) }}
+          </div>
+        </div>
+
+        <!-- Terms and Privacy -->
+        <div class="terms-section">
+          <p>
+            People who use our service may have uploaded your contact information to Zingmate.
+            <a href="#" class="link">Learn more.</a>
+          </p>
+          <p>
+            By clicking Sign Up, you agree to our
+            <a href="#" class="link">Terms</a>,
+            <a href="#" class="link">Privacy Policy</a> and
+            <a href="#" class="link">Cookies Policy</a>.
+            You may receive SMS Notifications from us and can opt out any time.
+          </p>
+        </div>
+
+        <button type="submit" class="signup-submit-btn" [disabled]="signupForm.invalid">
+          Sign Up
+        </button>
+      </form>
+
+      <div class="login-redirect">
+        <a href="#" class="login-link" (click)="toggleSignupForm()">Already have an account?</a>
+      </div>
+    </div>
+
+    <p class="text-bold">Create a Page for a celebrity, brand or business.</p>
+  </div>
+</div>

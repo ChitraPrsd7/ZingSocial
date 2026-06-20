@@ -1,0 +1,156 @@
+<div class="comments-wrapper">
+  <!-- Comment List -->
+  <div class="comments-list">
+    <div *ngFor="let comment of comments" class="comment-item">
+      <img 
+        [src]="getImageUrl(comment.user.profilePicture)" 
+        alt="{{ comment.user.displayName }}"
+        class="comment-avatar"
+      />
+      
+      <div class="comment-content-wrapper">
+        <div class="comment-bubble" *ngIf="editingComment !== comment.id">
+          <div class="comment-header">
+            <span class="comment-author">{{ comment.user.displayName }}</span>
+            <span class="comment-time">{{ comment.ago }}</span>
+            <span *ngIf="comment.edited" class="edited-badge">edited</span>
+          </div>
+          <p class="comment-text">{{ comment.text }}</p>
+        </div>
+
+        <!-- Edit Mode -->
+        <div *ngIf="editingComment === comment.id" class="comment-edit">
+          <textarea 
+            [formControl]="editControls[comment.id]"
+            class="comment-edit-textarea"
+            rows="2"
+          ></textarea>
+          <div class="comment-edit-actions">
+            <button class="btn-small btn-cancel" (click)="cancelEdit()">Cancel</button>
+            <button 
+              class="btn-small btn-primary" 
+              (click)="saveEdit(comment.id)"
+              [disabled]="editControls[comment.id]?.invalid || loading"
+            >
+              Save
+            </button>
+          </div>
+        </div>
+
+        <!-- Comment Actions -->
+        <div class="comment-actions" *ngIf="editingComment !== comment.id">
+          <button class="comment-action-btn">Like</button>
+          
+          <button 
+            *ngIf="comment.user.id !== currentUser?.id"
+            class="comment-action-btn"
+            (click)="startReply(comment.id, comment.user.displayName, comment.user.id)"
+          >
+            Reply
+          </button>
+          
+          <button 
+            *ngIf="comment.user.id === currentUser?.id"
+            class="comment-action-btn"
+            (click)="startEdit(comment)"
+          >
+            Edit
+          </button>
+          
+          <button 
+            *ngIf="comment.user.id === currentUser?.id"
+            class="comment-action-btn danger"
+            (click)="deleteComment(comment.id)"
+          >
+            Delete
+          </button>
+        </div>
+
+        <!-- Toggle Replies -->
+        <button 
+          *ngIf="comment.replies && comment.replies.length > 0"
+          class="view-replies-btn"
+          (click)="toggleReplies(comment)"
+        >
+          <i [class]="comment.showReplies ? 'fas fa-chevron-up' : 'fas fa-chevron-down'"></i>
+          {{ comment.showReplies ? 'Hide' : 'View' }}
+          {{ comment.replies.length }}
+          {{ comment.replies.length === 1 ? 'reply' : 'replies' }}
+        </button>
+
+        <!-- Nested Replies -->
+        <div *ngIf="comment.showReplies && comment.replies && comment.replies.length > 0" class="replies-container">
+          <app-comments
+            [postId]="postId"
+            [comments]="comment.replies"
+            [reactors]="reactors"
+            (commentAdded)="commentAdded.emit()"
+          ></app-comments>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reply Box -->
+  <div *ngIf="replyingTo" class="reply-box">
+    <div class="replying-to-header">
+      <span>Replying to <strong>{{ replyingToUser }}</strong></span>
+      <button class="cancel-reply-btn" (click)="cancelReply()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <div class="reply-input-container">
+      <img 
+        *ngIf="currentUser"
+        [src]="getImageUrl(currentUser.profilePicture)" 
+        alt="Your avatar"
+        class="comment-avatar"
+      />
+      <textarea 
+        [formControl]="commentControl"
+        placeholder="Write a reply..."
+        class="reply-textarea"
+        rows="2"
+        (keydown)="onReplyKeydown($event)"
+      ></textarea>
+    </div>
+    <div class="reply-actions">
+      <button 
+        class="btn-reply" 
+        (click)="submitComment(replyingTo)"
+        [disabled]="commentControl.invalid || loading"
+      >
+        <i class="fas fa-paper-plane"></i>
+        Reply
+      </button>
+    </div>
+  </div>
+
+  <!-- Add New Comment -->
+  <div class="add-comment-box">
+    <img 
+      *ngIf="currentUser"
+      [src]="getImageUrl(currentUser.profilePicture)" 
+      alt="Your avatar"
+      class="comment-avatar"
+    />
+    <div class="comment-input-wrapper">
+      <textarea 
+        [formControl]="commentControl"
+        placeholder="Write a comment..."
+        class="comment-input"
+        rows="1"
+        (focus)="onCommentFocus()"
+        (keydown)="onCommentKeydown($event)"
+      ></textarea>
+      <button 
+        class="send-comment-btn"
+        (click)="submitComment()"
+        [disabled]="commentControl.invalid || loading"
+        [class.visible]="commentControl.value"
+      >
+        <i class="fas fa-paper-plane"></i>
+      </button>
+    </div>
+  </div>
+</div>

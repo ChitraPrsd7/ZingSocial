@@ -1,0 +1,137 @@
+<!-- feed.component.html -->
+<app-header></app-header>
+
+<div class="page-wrapper">
+  
+  <!-- CENTER FEED (Scrollable) -->
+  <main class="feed-main">
+    <div class="feed-container">
+      <app-create-post (postCreated)="onPostCreated($event)"></app-create-post>
+
+      <mat-spinner *ngIf="loading" class="center-spinner"></mat-spinner>
+
+      <div *ngIf="!loading && posts.length === 0" class="empty-feed">
+        <i class="fas fa-inbox"></i>
+        <p>No posts in your feed yet.</p>
+        <small>Start following people to see their posts here</small>
+      </div>
+
+      <app-post-card
+        *ngFor="let post of posts; trackBy: trackByPostId"
+        [post]="post"
+        (postUpdated)="loadFeed()"
+        (postDeleted)="loadFeed()">
+      </app-post-card>
+    </div>
+  </main>
+
+  <!-- RIGHT SIDEBAR (Independently Scrollable) -->
+  <aside class="right-sidebar">
+    <div class="sidebar-content">
+      
+      <!-- Suggestions Section -->
+      <div class="suggestions-card">
+        <div class="card-header">
+          <h3>Suggested for you</h3>
+          <button class="see-all-btn">See All</button>
+        </div>
+
+        <div class="suggestions-list">
+          <div *ngFor="let user of suggestedUsers; trackBy: trackByUserId" class="suggestion-item">
+            <img 
+              [src]="getImageUrl(user.profilePicture)"
+              class="user-avatar"
+              [alt]="user.displayName"
+              (click)="goToProfile(user.id)"
+            >
+
+            <div class="user-details">
+              <div class="user-name" (click)="goToProfile(user.id)">
+                {{ user.displayName }}
+              </div>
+
+              <div class="mutual-friends" *ngIf="(user.mutualFriendCount ?? 0) > 0">
+                {{ user.mutualFriendCount ?? 0 }} mutual friend{{ (user.mutualFriendCount ?? 0) > 1 ? 's' : '' }}
+              </div>
+            </div>
+
+            <button 
+              class="connect-btn"
+              *ngIf="!user.requestSent"
+              (click)="sendFriendRequest(user.userHandle)"
+              [disabled]="sendingRequest[user.userHandle]">
+              {{ sendingRequest[user.userHandle] ? 'Sending...' : 'Connect' }}
+            </button>
+
+            <button class="sent-btn" *ngIf="user.requestSent">
+              Sent
+            </button>
+          </div>
+        </div>
+
+        <div class="no-suggestions" *ngIf="suggestedUsers.length === 0">
+          <i class="fas fa-users"></i>
+          <p>No new suggestions</p>
+        </div>
+      </div>
+
+      <!-- Sponsored Section -->
+      <div class="sponsored-card">
+        <div class="card-header">
+          <h3>Sponsored</h3>
+          <span class="sponsored-badge">Ad</span>
+        </div>
+
+        <div class="sponsored-list">
+          <div class="sponsored-item">
+            <div class="sponsored-image-wrapper">
+              <img src="assets/aadim-sponser.jpg" alt="Sponsored" class="sponsored-image">
+            </div>
+          </div>
+
+          <div class="sponsored-item">
+            <div class="sponsored-image-wrapper">
+              <img src="assets/npl.png" alt="Sponsored" class="sponsored-image">
+            </div>
+            <div class="sponsored-content">
+              <h4>New Course Available</h4>
+              <p>Master web development in 30 days with expert instructors.</p>
+              <a href="#" class="sponsored-link" (click)="$event.preventDefault()">
+                Enroll Now <i class="fas fa-arrow-right"></i>
+              </a>
+            </div>
+          </div>
+
+          <div class="sponsored-item">
+            <div class="sponsored-image-wrapper">
+              <img src="assets/pathao.png" alt="Sponsored" class="sponsored-image">
+            </div>
+            <div class="sponsored-content">
+              <h4>Special Offer</h4>
+              <p>Premium tools for content creators. Start your free trial today.</p>
+              <a href="#" class="sponsored-link" (click)="$event.preventDefault()">
+                Try Free <i class="fas fa-arrow-right"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer Section -->
+      <div class="footer-section">
+        <div class="footer-links">
+          <a href="#">About</a>
+          <a href="#">Help</a>
+          <a href="#">Privacy</a>
+          <a href="#">Terms</a>
+          <a href="#">Advertising</a>
+          <a href="#">More</a>
+        </div>
+        <div class="copyright">
+          © 2025 Zingmate. All rights reserved.
+        </div>
+      </div>
+
+    </div>
+  </aside>
+</div>

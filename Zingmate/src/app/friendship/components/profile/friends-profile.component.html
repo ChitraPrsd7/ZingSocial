@@ -1,0 +1,221 @@
+<!-- FULL FILE: src/app/friendship/friends-profile.component.html -->
+<div class="profile-container">
+  <!-- Loading Overlay -->
+  <div class="loading-overlay" *ngIf="isLoading">
+    <mat-spinner diameter="50"></mat-spinner>
+  </div>
+
+  <!-- Profile Content -->
+  <div class="profile-content" *ngIf="!isLoading && user">
+    <!-- Header: Cover & Profile Picture -->
+    <div class="profile-header">
+      <!-- LOCKED PROFILE BANNER -->
+      <div *ngIf="user.profileLocked === true && !isSelf && !isFriend" class="locked-profile-banner">
+        <div class="banner-content">
+          <img [src]="getImageUrl(user.profilePicture)" alt="Profile" class="banner-avatar">
+          <div class="banner-text">
+            <strong>{{ user.firstName }} locked their profile</strong>
+            <p>Only friends can see what they share on their profile.</p>
+          </div>
+          <button mat-stroked-button color="primary" class="learn-more-btn">
+            Learn more
+          </button>
+        </div>
+      </div>
+
+      <!-- Cover Photo (Hidden if locked & not friend/self) -->
+      <div class="cover-photo"
+           [style.background-image]="'url(' + getCoverImageUrl(user.coverPhoto) + ')'"
+           [class.hidden]="user.profileLocked === true && !isSelf && !isFriend">
+      </div>
+
+      <div class="profile-info-section">
+        <div class="profile-picture-wrapper">
+          <img [src]="getImageUrl(user.profilePicture)" alt="Profile" class="profile-picture">
+          <div class="online-status" [class.active]="user.active"></div>
+        </div>
+
+        <div class="profile-details">
+          <h1 class="profile-name">{{ user.firstName }} {{ user.lastName }}</h1>
+          <p class="profile-handle">{{ '@' + user.userHandle }}</p>
+
+          <div class="profile-stats">
+            <div class="stat-item">
+              <span class="stat-value">{{ user.friendCount || 0 }}</span>
+              <span class="stat-label">Friends</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+              <span class="stat-value">{{ user.postsCount || posts.length }}</span>
+              <span class="stat-label">Posts</span>
+            </div>
+          </div>
+
+          <div class="action-buttons">
+            <!-- Add Friend -->
+            <button *ngIf="!isFriend && !requestSent && !hasIncomingRequest" 
+                    mat-raised-button color="primary"
+                    (click)="addFriend(user.userHandle)"
+                    class="action-btn">
+              <mat-icon>person_add</mat-icon>
+              Add Friend
+            </button>
+
+            <!-- Cancel Request -->
+            <button *ngIf="requestSent && !isFriend" 
+                    mat-stroked-button color="warn"
+                    (click)="cancelFriendRequest(outgoingRequestId)"
+                    class="action-btn">
+              <mat-icon>cancel</mat-icon>
+              Cancel Request
+            </button>
+
+            <!-- Confirm Request -->
+            <button *ngIf="hasIncomingRequest" 
+                    mat-raised-button color="primary"
+                    (click)="confirmFriendRequest(incomingRequestId)"
+                    class="action-btn">
+              <mat-icon>check_circle</mat-icon>
+              Confirm Request
+            </button>
+
+            <!-- Unfriend -->
+            <button *ngIf="isFriend" 
+                    mat-raised-button color="accent"
+                    (click)="unfriend(user.userHandle)"
+                    class="action-btn">
+              <mat-icon>person_remove</mat-icon>
+              Unfriend
+            </button>
+
+            <!-- Block -->
+            <button mat-stroked-button color="warn" 
+                    (click)="blockUser(user.userHandle)"
+                    class="action-btn">
+              <mat-icon>block</mat-icon>
+              Block
+            </button>
+
+            <!-- Message (if friends) -->
+            <button *ngIf="isFriend" 
+                    mat-stroked-button color="primary"
+                    class="action-btn">
+              <mat-icon>message</mat-icon>
+              Message
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Body: Sidebar & Main Content -->
+    <div class="profile-body">
+      <!-- Sidebar: About & Friends -->
+      <aside class="sidebar">
+        <mat-card class="info-card">
+          <mat-card-header>
+            <mat-card-title>About</mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="info-item bio-item">
+              <mat-icon>info</mat-icon>
+              <div class="bio-content">
+                <span *ngIf="user.bio; else addBio">{{ user.bio }}</span>
+                <ng-template #addBio>
+                  <span class="placeholder">No bio available</span>
+                </ng-template>
+              </div>
+            </div>
+            <div class="info-item" *ngIf="user.gender">
+              <mat-icon>person</mat-icon>
+              <span>{{ formatGender(user.gender) }}</span>
+            </div>
+            <div class="info-item" *ngIf="user.dateOfBirth">
+              <mat-icon>cake</mat-icon>
+              <span>{{ formatDate(user.dateOfBirth) }}</span>
+            </div>
+            <div class="info-item" *ngIf="user.workplace">
+              <mat-icon>work</mat-icon>
+              <span>{{ user.workplace }}</span>
+            </div>
+            <div class="info-item" *ngIf="user.currentCity">
+              <mat-icon>location_city</mat-icon>
+              <span>{{ user.currentCity }}</span>
+            </div>
+            <div class="info-item" *ngIf="user.hometown">
+              <mat-icon>home</mat-icon>
+              <span>{{ user.hometown }}</span>
+            </div>
+            <div class="info-item" *ngIf="user.relationshipStatus">
+              <mat-icon>favorite</mat-icon>
+              <span>{{ user.relationshipStatus }}</span>
+            </div>
+            <div class="info-item" *ngIf="user.interests">
+              <mat-icon>star</mat-icon>
+              <span>{{ user.interests }}</span>
+            </div>
+          </mat-card-content>
+        </mat-card>
+
+        <mat-card class="friends-card">
+          <mat-card-header>
+            <mat-card-title>Friends</mat-card-title>
+            <mat-card-subtitle>{{ user.friendCount || 0 }} friends</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="friends-grid">
+              <div class="friend-item" *ngFor="let friend of friends.slice(0, 6)">
+                <img [src]="getImageUrl(friend.profilePicture)" alt="{{ friend.displayName }}">
+                <span class="friend-name">{{ friend.displayName }}</span>
+              </div>
+            </div>
+            <button mat-button color="primary" [routerLink]="['/friends']" *ngIf="friends.length > 6">
+              View All Friends
+            </button>
+          </mat-card-content>
+        </mat-card>
+      </aside>
+
+      <!-- Main Section: Tabs -->
+      <main class="main-section">
+        <mat-tab-group [(selectedIndex)]="activeTab" class="content-tabs">
+          <!-- Posts Tab -->
+          <mat-tab label="Posts">
+            <div class="tab-content">
+              <mat-spinner *ngIf="postsLoading" class="tab-spinner"></mat-spinner>
+              <div *ngIf="!postsLoading && posts.length === 0" class="empty-state">
+                <mat-icon>article</mat-icon>
+                <p>No posts yet.</p>
+              </div>
+              <div class="posts-timeline" *ngIf="!postsLoading && posts.length > 0">
+                <div class="post-item" *ngFor="let post of posts; trackBy: trackByPostId">
+                  <app-post-card [post]="post"></app-post-card>
+                </div>
+                <div class="load-more-container" *ngIf="hasMorePosts && !postsLoading">
+                  <button
+                    mat-raised-button
+                    color="primary"
+                    (click)="onLoadMorePosts()"
+                    [disabled]="postsLoading"
+                  >
+                    {{ postsLoading ? 'Loading...' : 'Load More' }}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </mat-tab>
+
+          <!-- Photos Tab -->
+          <mat-tab label="Photos">
+            <div class="tab-content">
+              <div class="empty-state">
+                <mat-icon>photo_library</mat-icon>
+                <p>No photos yet</p>
+              </div>
+            </div>
+          </mat-tab>
+        </mat-tab-group>
+      </main>
+    </div>
+  </div>
+</div>

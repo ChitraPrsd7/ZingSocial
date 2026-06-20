@@ -1,0 +1,159 @@
+<div class="match-workspace">
+  
+  <!-- GESTURE AI HIDDEN BINDINGS -->
+  <button style="display:none;" data-action="match-pass" (click)="potentialMatches[0] ? onDislike(potentialMatches[0]) : null"></button>
+  <button style="display:none;" data-action="match-like" (click)="potentialMatches[0] ? onLike(potentialMatches[0]) : null"></button>
+  <button style="display:none;" data-action="match-undo" (click)="undoSwipe()"></button>
+
+  <!-- Glowing bubbles background decoration -->
+  <div class="glow-sphere sphere-1"></div>
+  <div class="glow-sphere sphere-2"></div>
+
+  <!-- Header -->
+  <div class="workspace-header">
+    <h1 class="title">Zing Smart Match</h1>
+    <p class="subtitle">Discover collaborators, co-founders, study partners, and connections with compatibility scores.</p>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <div class="tab-navigation">
+    <button 
+      class="tab-btn" 
+      [class.active]="activeTab === 'discover'" 
+      (click)="setTab('discover')"
+    >
+      <span class="tab-icon">✨</span> Discovery Deck
+    </button>
+    <button 
+      class="tab-btn" 
+      [class.active]="activeTab === 'connections'" 
+      (click)="setTab('connections')"
+    >
+      <span class="tab-icon">🤝</span> Connections
+      <span class="connections-badge" *ngIf="matches.length > 0">{{ matches.length }}</span>
+    </button>
+  </div>
+
+  <!-- Mode Selection Pill Bar (only in Discovery Deck) -->
+  <div class="mode-selection-bar" *ngIf="activeTab === 'discover'">
+    <button 
+      class="mode-pill" 
+      *ngFor="let modeKey of modesList"
+      [class.active]="activeMode === modeKey"
+      (click)="setMode(modeKey)"
+    >
+      {{ modeLabels[modeKey] }}
+    </button>
+  </div>
+
+  <!-- Tab Content: DISCOVER -->
+  <div class="tab-content discovery-pane" *ngIf="activeTab === 'discover'">
+    
+    <!-- Undo swipe option floating trigger -->
+    <div class="undo-floating-wrap" *ngIf="potentialMatches.length > 0">
+      <button class="undo-btn" (click)="undoSwipe()" title="Undo Swipe (Point Up)">
+        ↩️ Undo previous swipe
+      </button>
+    </div>
+
+    <div class="deck-wrapper" *ngIf="potentialMatches.length > 0">
+      <!-- Background cards stack for depth effect -->
+      <div class="stack-card card-back-2"></div>
+      <div class="stack-card card-back-1"></div>
+      
+      <!-- Current Swipable Card -->
+      <app-swipe-card 
+        [user]="potentialMatches[0]"
+        (like)="onLike($event)"
+        (dislike)="onDislike($event)"
+      ></app-swipe-card>
+    </div>
+
+    <!-- Empty Discovery state -->
+    <div class="empty-deck-state" *ngIf="potentialMatches.length === 0">
+      <div class="empty-icon-wrap">🎉</div>
+      <h3>All caught up in {{ modeLabels[activeMode] }}!</h3>
+      <p>No new profiles are available in this mode. Change the Match Mode pill above to explore other networking cards.</p>
+      <button class="action-outline-btn" (click)="setTab('connections')">View Active Connections</button>
+    </div>
+  </div>
+
+  <!-- Tab Content: CONNECTIONS -->
+  <div class="tab-content connections-pane" *ngIf="activeTab === 'connections'">
+    <div class="connections-grid" *ngIf="matches.length > 0">
+      <div class="glass-connection-card" *ngFor="let match of matches" (click)="openChat(match)">
+        <div class="card-gradient-header" [style.background]="match.gradient">
+          <span class="initials">{{ match.name[0] }}</span>
+          <span class="match-mode-tag">{{ match.role }}</span>
+        </div>
+        <div class="connection-details">
+          <div class="name-status">
+            <h4>{{ match.name }}, {{ match.age }}</h4>
+            <span class="status-dot" [class.online]="match.isOnline"></span>
+          </div>
+          <span class="compatibility-badge">📈 {{ match.compatibility }}% Compatible</span>
+          <span class="location-text">📍 {{ match.location }}</span>
+          <p class="last-msg-snippet">{{ match.lastMessage }}</p>
+        </div>
+        <div class="connection-footer">
+          <button class="chat-direct-btn">
+            Chat Now 💬
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty Connections state -->
+    <div class="empty-connections" *ngIf="matches.length === 0">
+      <div class="empty-icon">🤝</div>
+      <h3>No connections yet</h3>
+      <p>Connect with peers in the Discovery Deck to start chatting.</p>
+      <button class="tab-btn active" (click)="setTab('discover')">Start Discovery</button>
+    </div>
+  </div>
+
+  <!-- MATCH OVERLAY MODAL -->
+  <div class="match-modal-overlay" *ngIf="showMatchModal">
+    <div class="match-modal-card">
+      <div class="sparkles-container">
+        <span class="sparkle sparkle-1">✨</span>
+        <span class="sparkle sparkle-2">⚡</span>
+        <span class="sparkle sparkle-3">✨</span>
+      </div>
+      
+      <h2 class="match-title">Connection Established!</h2>
+      <p class="match-subtitle">You panned Interested on {{ matchedUser?.name }}.</p>
+      
+      <!-- Compatibility Score -->
+      <div class="compatibility-display">
+        <div class="compat-circle">
+          <span class="percent">{{ matchedUser?.compatibility }}%</span>
+          <span class="label">Compatibility</span>
+        </div>
+      </div>
+
+      <!-- Avatar circles -->
+      <div class="match-avatars">
+        <div class="avatar-bubble my-avatar">You</div>
+        <div class="avatar-bubble peer-avatar" [style.background]="matchedUser?.gradient">
+          {{ matchedUser ? matchedUser.name.charAt(0) : 'ZM' }}
+        </div>
+      </div>
+
+      <!-- AI Conversation Starters -->
+      <div class="ai-starters-card">
+        <div class="ai-header">🤖 AI Conversation Starter</div>
+        <p class="ai-text">"{{ aiConversationStarter }}"</p>
+      </div>
+
+      <div class="match-modal-actions">
+        <button class="modal-primary-btn" (click)="openChat(matchedUser)">
+          Open Conversation
+        </button>
+        <button class="modal-secondary-btn" (click)="closeMatchModal()">
+          Keep Discovering
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

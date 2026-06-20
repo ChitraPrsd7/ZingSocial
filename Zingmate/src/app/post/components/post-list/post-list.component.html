@@ -1,0 +1,42 @@
+<div class="post-list-container">
+  <!-- Loading Spinner -->
+  <div *ngIf="loading && posts.length === 0" class="loading-container">
+    <mat-spinner diameter="50"></mat-spinner>
+    <p>Loading posts...</p>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="!loading && posts.length === 0" class="empty-state">
+    <i class="fas fa-newspaper"></i>
+    <h3>No posts yet</h3>
+    <p>This user hasn't posted anything yet.</p>
+  </div>
+
+  <!-- Posts Timeline -->
+  <div class="posts-timeline" *ngIf="posts.length > 0">
+    <app-post-card
+      *ngFor="let post of posts; trackBy: trackByPostId"
+      [post]="post"
+      (postUpdated)="onPostUpdated()"
+      (postDeleted)="onPostDeleted()"
+    ></app-post-card>
+  </div>
+
+  <!-- Load More Button -->
+  <div class="load-more-container" *ngIf="hasMorePosts && !loading && posts.length > 0">
+    <button
+      class="load-more-btn"
+      (click)="onLoadMorePosts()"
+      [disabled]="loading"
+    >
+      <i class="fas fa-chevron-down" *ngIf="!loading"></i>
+      <i class="fas fa-spinner fa-spin" *ngIf="loading"></i>
+      <span>{{ loading ? 'Loading...' : 'Load More' }}</span>
+    </button>
+  </div>
+
+  <!-- Loading More Indicator -->
+  <div *ngIf="loading && posts.length > 0" class="loading-more">
+    <mat-spinner diameter="30"></mat-spinner>
+  </div>
+</div>

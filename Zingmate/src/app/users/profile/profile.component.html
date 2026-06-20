@@ -1,0 +1,529 @@
+<app-header></app-header>
+
+<div class="profile-container">
+  <!-- Loading Overlay -->
+  <div class="loading-overlay" *ngIf="isLoading">
+    <mat-spinner diameter="50"></mat-spinner>
+  </div>
+
+  <!-- Profile Content -->
+  <div class="profile-content" *ngIf="!isLoading && user">
+    <!-- Header: Cover & Profile Picture -->
+    <div class="profile-header">
+      <div class="cover-photo" [style.background-image]="'url(' + getCoverImageUrl(user.coverPhoto) + ')'">
+        <button *ngIf="editMode" mat-mini-fab class="edit-cover-btn" (click)="coverPhotoInput.click()">
+          <mat-icon>photo_camera</mat-icon>
+        </button>
+        <input type="file" #coverPhotoInput (change)="onCoverPhotoSelected($event)" accept="image/*" hidden>
+      </div>
+
+      <div class="profile-info-section">
+        <div class="profile-picture-wrapper">
+          <img [src]="getImageUrl(user.profilePicture)" alt="Profile" class="profile-picture">
+          <div class="online-status" [class.active]="user.active"></div>
+          <button *ngIf="editMode" mat-mini-fab class="edit-picture-btn" (click)="profilePictureInput.click()">
+            <mat-icon>photo_camera</mat-icon>
+          </button>
+          <input type="file" #profilePictureInput (change)="onProfilePictureSelected($event)" accept="image/*" hidden>
+        </div>
+
+        <div class="profile-details">
+          <h1 class="profile-name">{{ user.firstName }} {{ user.lastName }}</h1>
+          <p class="profile-handle">{{ '@' + user.userHandle }}</p>
+
+          <div class="profile-stats">
+            <div class="stat-item">
+              <span class="stat-value">{{ user.friendCount || 0 }}</span>
+              <span class="stat-label">Friends</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+              <span class="stat-value">{{ user.postsCount || posts.length }}</span>
+              <span class="stat-label">Posts</span>
+            </div>
+          </div>
+
+          <div class="action-buttons">
+            <button mat-raised-button color="primary" (click)="toggleEditMode()">
+              <mat-icon>{{ editMode ? 'close' : 'edit' }}</mat-icon>
+              {{ editMode ? 'Cancel' : 'Edit Profile' }}
+            </button>
+            <button mat-stroked-button color="accent" (click)="addToStory()">
+              <mat-icon>add_circle_outline</mat-icon>
+              Add Story
+            </button>
+            <button mat-icon-button [matMenuTriggerFor]="menu" class="menu-button">
+              <mat-icon>more_vert</mat-icon>
+            </button>
+            <mat-menu #menu="matMenu">
+              <button mat-menu-item (click)="toggleProfileLock()">
+                <mat-icon>{{ isProfileLocked ? 'lock_open' : 'lock' }}</mat-icon>
+                {{ isProfileLocked ? 'Unlock Profile' : 'Lock Profile' }}
+              </button>
+              <button mat-menu-item (click)="toggleFriendVisibility()">
+                <mat-icon>{{ user.showFriendsPublicly ? 'lock' : 'lock_open' }}</mat-icon>
+                {{ user.showFriendsPublicly ? 'Make Friends Private' : 'Make Friends Public' }}
+              </button>
+              <button mat-menu-item (click)="search()">
+                <mat-icon>search</mat-icon>
+                Search
+              </button>
+              <button mat-menu-item (click)="archive()">
+                <mat-icon>archive</mat-icon>
+                Archive
+              </button>
+            </mat-menu>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Body: Sidebar & Main Content -->
+    <div class="profile-body">
+      <!-- Sidebar: About & Friends -->
+      <aside class="sidebar">
+        <mat-card class="info-card">
+          <mat-card-header>
+            <mat-card-title>About</mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="info-item bio-item" *ngIf="!bioEditMode">
+              <mat-icon>info</mat-icon>
+              <div class="bio-content">
+                <span *ngIf="user.bio; else addBio">{{ user.bio }}</span>
+                <ng-template #addBio>
+                  <span class="placeholder">Add a bio</span>
+                </ng-template>
+                <button mat-icon-button (click)="startEditBio()" class="edit-bio-btn">
+                  <mat-icon>edit</mat-icon>
+                </button>
+              </div>
+            </div>
+            <div class="bio-edit" *ngIf="bioEditMode">
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>About You</mat-label>
+                <textarea matInput [(ngModel)]="tempBio" rows="4" maxlength="500"></textarea>
+                <mat-hint align="end">{{ tempBio.length }}/500</mat-hint>
+              </mat-form-field>
+              <div class="bio-actions">
+                <button mat-button (click)="cancelEditBio()">Cancel</button>
+                <button mat-raised-button color="primary" (click)="saveBio()" [disabled]="isLoading">
+                  <mat-spinner *ngIf="isLoading" diameter="20"></mat-spinner>
+                  {{ isLoading ? 'Saving...' : 'Save' }}
+                </button>
+              </div>
+            </div>
+            <div class="info-item" *ngIf="user.gender">
+              <mat-icon>person</mat-icon>
+              <span>{{ formatGender(user.gender) }}</span>
+            </div>
+            <div class="info-item" *ngIf="user.dateOfBirth">
+              <mat-icon>cake</mat-icon>
+              <span>{{ formatDate(user.dateOfBirth) }}</span>
+            </div>
+            <div class="info-item" *ngIf="user.workplace">
+              <mat-icon>work</mat-icon>
+              <span>{{ user.workplace }}</span>
+            </div>
+            <div class="info-item" *ngIf="user.currentCity">
+              <mat-icon>location_city</mat-icon>
+              <span>{{ user.currentCity }}</span>
+            </div>
+            <div class="info-item" *ngIf="user.hometown">
+              <mat-icon>home</mat-icon>
+              <span>{{ user.hometown }}</span>
+            </div>
+            <div class="info-item" *ngIf="user.relationshipStatus">
+              <mat-icon>favorite</mat-icon>
+              <span>{{ user.relationshipStatus }}</span>
+            </div>
+            <div class="info-item" *ngIf="user.interests">
+              <mat-icon>star</mat-icon>
+              <span>{{ user.interests }}</span>
+            </div>
+          </mat-card-content>
+        </mat-card>
+
+        <mat-card class="friends-card">
+          <mat-card-header>
+            <mat-card-title>Friends</mat-card-title>
+            <mat-card-subtitle>{{ user.friendCount || 0 }} friends</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="friends-grid">
+              <div class="friend-item" *ngFor="let friend of friends.slice(0, 6)">
+                <img [src]="getImageUrl(friend.profilePicture)" alt="{{ friend.displayName }}">
+                <span class="friend-name">{{ friend.displayName }}</span>
+              </div>
+            </div>
+            <button mat-button color="primary" [routerLink]="['/friends']" *ngIf="friends.length > 6">
+              View All Friends
+            </button>
+          </mat-card-content>
+        </mat-card>
+      </aside>
+
+      <!-- Main Section: Tabs -->
+      <main class="main-section">
+        <mat-tab-group [(selectedIndex)]="activeTab" class="content-tabs">
+          <!-- Posts Tab -->
+          <mat-tab label="Posts">
+            <div class="tab-content">
+              <mat-spinner *ngIf="postsLoading" class="tab-spinner"></mat-spinner>
+              <div *ngIf="!postsLoading && posts.length === 0" class="empty-state">
+                <mat-icon>article</mat-icon>
+                <p>No posts yet. <a href="#" (click)="addToStory()">Share your first post</a></p>
+              </div>
+              <div class="posts-timeline" *ngIf="!postsLoading && posts.length > 0">
+                <div class="post-item" *ngFor="let post of posts; trackBy: trackByPostId">
+                  <app-post-card
+                    [post]="post"
+                    (postUpdated)="onPostUpdated()"
+                    (postDeleted)="onPostUpdated()"
+                  ></app-post-card>
+                </div>
+                <div class="load-more-container" *ngIf="hasMorePosts && !postsLoading">
+                  <button
+                    mat-raised-button
+                    color="primary"
+                    (click)="onLoadMorePosts()"
+                    [disabled]="postsLoading"
+                  >
+                    {{ postsLoading ? 'Loading...' : 'Load More' }}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </mat-tab>
+
+          <!-- Photos Tab -->
+          <mat-tab label="Photos">
+            <div class="tab-content">
+              <div class="empty-state">
+                <mat-icon>photo_library</mat-icon>
+                <p>No photos yet</p>
+              </div>
+            </div>
+          </mat-tab>
+
+          <!-- Clips Tab -->
+          <mat-tab label="Clips">
+            <div class="tab-content">
+              <div class="clips-tab-wrapper">
+                <!-- Loading State -->
+                <mat-spinner *ngIf="clipsLoading" class="tab-spinner"></mat-spinner>
+
+                <!-- Empty State -->
+                <div *ngIf="!clipsLoading && userClips.length === 0" class="empty-state">
+                  <mat-icon>video_library</mat-icon>
+                  <p>No clips uploaded yet. Share your first clip!</p>
+                </div>
+
+                <!-- Clips Grid -->
+                <div class="clips-grid" *ngIf="!clipsLoading && userClips.length > 0">
+                  <div class="clip-card" *ngFor="let clip of userClips" (click)="openWatchClip(clip)">
+                    <img [src]="clip.thumbnailUrl || 'assets/default-cover.png'" class="clip-card-thumbnail" alt="Thumbnail">
+                    <div class="clip-card-overlay">
+                      <div class="clip-card-top">
+                        <span class="clip-card-category">{{ clip.category }}</span>
+                        <span class="clip-card-likes">❤️ {{ formatCount(clip.likes) }}</span>
+                      </div>
+                      <div class="clip-card-bottom">
+                        <p class="clip-card-caption">{{ clip.caption }}</p>
+                        <span class="clip-card-views">👁️ {{ formatCount(clip.views) }} views</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </mat-tab>
+
+          <!-- Pending Tags Tab -->
+          <mat-tab label="Pending Tags">
+            <div class="tab-content">
+              <ng-container *ngIf="pendingPosts.length > 0; else noPending">
+                <div *ngFor="let post of pendingPosts" class="pending-tag-item">
+                  <app-post-card [post]="post"></app-post-card>
+                  <div class="tag-actions">
+                    <button mat-raised-button color="primary" (click)="approvePending(post.id)">
+                      Approve
+                    </button>
+                    <button mat-stroked-button color="warn" (click)="rejectPending(post.id)">
+                      Reject
+                    </button>
+                  </div>
+                </div>
+              </ng-container>
+              <ng-template #noPending>
+                <div class="empty-state">
+                  <mat-icon>tag</mat-icon>
+                  <p>No pending tags</p>
+                </div>
+              </ng-template>
+            </div>
+          </mat-tab>
+        </mat-tab-group>
+      </main>
+    </div>
+  </div>
+
+  <!-- Edit Modal -->
+  <div class="edit-modal" *ngIf="editMode" (click)="toggleEditMode()">
+    <div class="edit-modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2><mat-icon>edit</mat-icon> Edit Profile</h2>
+        <button mat-icon-button (click)="toggleEditMode()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <form [formGroup]="profileForm" (ngSubmit)="onSubmit()" class="edit-form">
+        <!-- Profile Picture Cropper -->
+        <div class="form-section" *ngIf="showProfileCropper">
+          <h3>Profile Picture</h3>
+          <image-cropper
+            [imageChangedEvent]="imageChangedEvent"
+            [maintainAspectRatio]="true"
+            [aspectRatio]="1"
+            [resizeToWidth]="200"
+            format="jpeg"
+            (imageCropped)="profileImageCropped($event)"
+            class="cropper"
+          ></image-cropper>
+          <div class="cropper-actions">
+            <button mat-button (click)="cancelCrop('profile')">Cancel</button>
+            <button mat-raised-button color="primary" (click)="showProfileCropper = false">Apply</button>
+          </div>
+        </div>
+
+        <!-- Profile Picture Upload -->
+        <div class="form-section" *ngIf="!showProfileCropper">
+          <h3>Profile Picture</h3>
+          <div class="image-upload-container" (click)="profilePictureInput.click()">
+            <img
+              *ngIf="croppedProfileImage || profileForm.value.profilePicture"
+              [src]="croppedProfileImage || profileForm.value.profilePicture"
+              class="image-preview"
+            >
+            <span class="image-upload-label">
+              {{ (croppedProfileImage || profileForm.value.profilePicture) ? 'Change Profile Picture' : 'Upload Profile Picture' }}
+            </span>
+            <input
+              type="file"
+              #profilePictureInput
+              (change)="onProfilePictureSelected($event)"
+              accept="image/*"
+              class="image-upload-input"
+            >
+          </div>
+        </div>
+
+        <!-- Cover Photo Cropper -->
+        <div class="form-section" *ngIf="showCoverCropper">
+          <h3>Cover Photo</h3>
+          <image-cropper
+            [imageChangedEvent]="imageChangedEvent"
+            [maintainAspectRatio]="true"
+            [aspectRatio]="3 / 1"
+            [resizeToWidth]="600"
+            format="jpeg"
+            (imageCropped)="coverImageCropped($event)"
+            class="cropper"
+          ></image-cropper>
+          <div class="cropper-actions">
+            <button mat-button (click)="cancelCrop('cover')">Cancel</button>
+            <button mat-raised-button color="primary" (click)="showCoverCropper = false">Apply</button>
+          </div>
+        </div>
+
+        <!-- Cover Photo Upload -->
+        <div class="form-section" *ngIf="!showCoverCropper">
+          <h3>Cover Photo</h3>
+          <div class="image-upload-container" (click)="coverPhotoInput.click()">
+            <img
+              *ngIf="croppedCoverImage || profileForm.value.coverPhoto"
+              [src]="croppedCoverImage || profileForm.value.coverPhoto"
+              class="image-preview"
+            >
+            <span class="image-upload-label">
+              {{ (croppedCoverImage || profileForm.value.coverPhoto) ? 'Change Cover Photo' : 'Upload Cover Photo' }}
+            </span>
+            <input
+              type="file"
+              #coverPhotoInput
+              (change)="onCoverPhotoSelected($event)"
+              accept="image/*"
+              class="image-upload-input"
+            >
+          </div>
+        </div>
+
+        <!-- Basic Information -->
+        <div class="form-section">
+          <h3>Basic Information</h3>
+          <div class="form-row">
+            <mat-form-field appearance="outline">
+              <mat-label>First Name</mat-label>
+              <input matInput formControlName="firstName" required>
+              <mat-error *ngIf="getFieldError('firstName')">{{ getFieldError('firstName') }}</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Last Name</mat-label>
+              <input matInput formControlName="lastName" required>
+              <mat-error *ngIf="getFieldError('lastName')">{{ getFieldError('lastName') }}</mat-error>
+            </mat-form-field>
+          </div>
+          <div class="form-row">
+            <mat-form-field appearance="outline">
+              <mat-label>Date of Birth</mat-label>
+              <input matInput type="date" formControlName="dateOfBirth" required>
+              <mat-error *ngIf="getFieldError('dateOfBirth')">{{ getFieldError('dateOfBirth') }}</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Gender</mat-label>
+              <mat-select formControlName="gender" required>
+                <mat-option value="MALE">Male</mat-option>
+                <mat-option value="FEMALE">Female</mat-option>
+                <mat-option value="OTHER">Other</mat-option>
+              </mat-select>
+              <mat-error *ngIf="getFieldError('gender')">{{ getFieldError('gender') }}</mat-error>
+            </mat-form-field>
+          </div>
+        </div>
+
+        <!-- Additional Information -->
+        <div class="form-section">
+          <h3>Additional Information</h3>
+          <div class="form-row">
+            <mat-form-field appearance="outline">
+              <mat-label>Workplace</mat-label>
+              <input matInput formControlName="workplace">
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Current City</mat-label>
+              <input matInput formControlName="currentCity">
+            </mat-form-field>
+          </div>
+          <div class="form-row">
+            <mat-form-field appearance="outline">
+              <mat-label>Hometown</mat-label>
+              <input matInput formControlName="hometown">
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Relationship Status</mat-label>
+              <mat-select formControlName="relationshipStatus">
+                <mat-option value="Single">Single</mat-option>
+                <mat-option value="In a relationship">In a relationship</mat-option>
+                <mat-option value="Married">Married</mat-option>
+                <mat-option value="Divorced">Divorced</mat-option>
+                <mat-option value="Widowed">Widowed</mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
+          <div class="form-row">
+            <mat-form-field appearance="outline">
+              <mat-label>Education</mat-label>
+              <input matInput formControlName="education">
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Website</mat-label>
+              <input matInput formControlName="website">
+              <mat-error *ngIf="getFieldError('website')">{{ getFieldError('website') }}</mat-error>
+            </mat-form-field>
+          </div>
+          <div class="form-row full-width">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Interests</mat-label>
+              <textarea matInput formControlName="interests" rows="3"></textarea>
+            </mat-form-field>
+          </div>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="modal-actions">
+          <button mat-button type="button" (click)="resetForm()">Reset</button>
+          <button
+            mat-raised-button
+            color="primary"
+            type="submit"
+            [disabled]="isLoading || profileForm.invalid"
+          >
+            <mat-icon *ngIf="!isLoading">save</mat-icon>
+            <mat-spinner *ngIf="isLoading" diameter="20"></mat-spinner>
+            {{ isLoading ? 'Saving...' : 'Save Changes' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- WATCH CLIP MODAL OVERLAY -->
+  <div class="watch-modal-overlay" *ngIf="selectedWatchClip" (click)="closeWatchClip()">
+    <div class="watch-modal-container" (click)="$event.stopPropagation()">
+      <button class="watch-modal-close" (click)="closeWatchClip()">✖</button>
+
+      <!-- Video Column -->
+      <div class="watch-video-column">
+        <video
+          [src]="selectedWatchClip.videoUrl"
+          [autoplay]="true"
+          [loop]="true"
+          [muted]="watchClipMuted"
+          playsinline
+          class="watch-video-element"
+        ></video>
+        <button class="watch-video-mute-btn" (click)="toggleWatchClipMute()">
+          <span>{{ watchClipMuted ? '🔇 Muted' : '🔊 Unmuted' }}</span>
+        </button>
+      </div>
+
+      <!-- Details Column -->
+      <div class="watch-details-column">
+        <div class="watch-details-header">
+          <div class="watch-creator-row">
+            <img
+              class="watch-creator-avatar"
+              [src]="selectedWatchClip.creatorProfilePicture || 'assets/default-avatar.png'"
+              [alt]="selectedWatchClip.creatorDisplayName"
+              onerror="this.src='assets/default-avatar.png'"
+            />
+            <div class="watch-creator-meta">
+              <span class="watch-creator-name">{{ selectedWatchClip.creatorDisplayName }}</span>
+              <span class="watch-creator-handle">@{{ selectedWatchClip.creatorHandle }}</span>
+            </div>
+          </div>
+          <span class="watch-category-badge">{{ selectedWatchClip.category }}</span>
+        </div>
+
+        <div class="watch-details-body">
+          <p class="watch-caption">{{ selectedWatchClip.caption }}</p>
+          <div class="watch-hashtags">
+            <span class="watch-hashtag" *ngFor="let tag of selectedWatchClip.hashtags">{{ tag }}</span>
+          </div>
+
+          <div class="watch-stats-row">
+            <div class="watch-stat-box">
+              <span class="watch-stat-val">{{ formatCount(selectedWatchClip.views) }}</span>
+              <span class="watch-stat-lbl">Views</span>
+            </div>
+            <div class="watch-stat-box">
+              <span class="watch-stat-val">{{ formatCount(selectedWatchClip.likes) }}</span>
+              <span class="watch-stat-lbl">Likes</span>
+            </div>
+            <div class="watch-stat-box">
+              <span class="watch-stat-val">{{ formatCount(selectedWatchClip.saves) }}</span>
+              <span class="watch-stat-lbl">Saves</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="watch-details-footer">
+          <button class="watch-delete-btn" (click)="deleteUserClip(selectedWatchClip.id)">
+            🗑️ Delete Clip
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

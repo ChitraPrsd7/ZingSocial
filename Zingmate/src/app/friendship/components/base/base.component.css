@@ -1,0 +1,25 @@
+.base-container {
+  display: flex;
+  min-height: 100vh;
+  background: #f5f7fa;
+}
+
+.main-content {
+  flex: 1;
+  transition: margin-left 0.3s ease;
+  margin-left: 260px;
+}
+
+.main-content.sidebar-open {
+  margin-left: 260px;
+}
+
+@media (max-width: 968px) {
+  .main-content {
+    margin-left: 0;
+  }
+  
+  .main-content.sidebar-open {
+    margin-left: 0;
+  }
+}

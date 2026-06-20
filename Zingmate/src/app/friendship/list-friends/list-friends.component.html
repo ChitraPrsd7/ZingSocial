@@ -1,0 +1,221 @@
+
+
+<div class="app-container">
+  <main class="main-content">
+    <!-- Success & Error Messages -->
+    <div *ngIf="successMessage" class="alert success">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+        <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"/>
+      </svg>
+      {{ successMessage }}
+    </div>
+
+    <div *ngIf="errorMessage" class="alert error">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+        <path d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"/>
+      </svg>
+      {{ errorMessage }}
+    </div>
+
+    <!-- Friend Requests Card -->
+    <section *ngIf="incomingRequests.length > 0 || loading" class="card">
+      <h2 class="card-title">
+        Friend Requests
+        <span class="subtitle" *ngIf="!loading && incomingRequests.length > 0">
+          {{ incomingRequests.length }} {{ incomingRequests.length === 1 ? 'request' : 'requests' }}
+        </span>
+      </h2>
+      <div *ngIf="loading" class="loading">Loading...</div>
+      <div class="list">
+        <div *ngFor="let request of incomingRequests; let last = last" class="item" [class.last]="last">
+          <div class="profile-pic-container">
+            <img [src]="request.senderProfilePicture || '/assets/default-avatar.png'" 
+                 [alt]="request.senderDisplayName" 
+                 class="profile-pic"
+                 (click)="navigateToProfile(request.senderId)">
+            <span *ngIf="isUserOnline(request)" class="online-indicator" [title]="getOnlineStatusText(request)"></span>
+          </div>
+
+          <div class="user-info">
+            <span class="user-name" (click)="navigateToProfile(request.senderId)">
+              {{ request.senderDisplayName }}
+            </span>
+            <div class="user-metadata">
+              <span class="mutual-friends" *ngIf="request.mutualFriendCount && request.mutualFriendCount > 0">
+                {{ request.mutualFriendCount }} mutual friend{{ request.mutualFriendCount > 1 ? 's' : '' }}
+              </span>
+              <span *ngIf="isUserOnline(request)" class="online-status">
+                <span class="status-dot"></span> Online
+              </span>
+              <span *ngIf="!isUserOnline(request) && request.lastSeen" class="offline-status">
+                {{ request.lastSeen }}
+              </span>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn accept" (click)="acceptRequest(request.id)" [disabled]="actionLoading[request.id]">
+              Accept
+            </button>
+            <button class="btn decline" (click)="declineRequest(request.id)" [disabled]="actionLoading[request.id]">
+              Decline
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Nearby People Card -->
+    <section *ngIf="nearbyUsers.length > 0" class="card nearby-card">
+      <h2 class="card-title">
+        📍 People Nearby
+        <span class="subtitle">
+          {{ hasRecentLocationChange ? 'You just moved!' : nearbyUsers.length + ' people found near you' }}
+        </span>
+      </h2>
+      <div class="list">
+        <div *ngFor="let user of nearbyUsers; let last = last" class="item" [class.last]="last">
+          <div class="profile-pic-container">
+            <img [src]="user.profilePictureUrl || '/assets/default-avatar.png'" 
+                 [alt]="user.displayName" 
+                 class="profile-pic"
+                 (click)="navigateToProfile(user.id)">
+            <span *ngIf="isUserOnline(user)" class="online-indicator" [title]="getOnlineStatusText(user)"></span>
+          </div>
+
+          <div class="user-info">
+            <span class="user-name" (click)="navigateToProfile(user.id)">
+              {{ user.displayName }}
+            </span>
+            
+            <div class="user-metadata">
+              <span class="distance">
+                {{ getDistanceText(user.distance) }}
+              </span>
+              <span class="mutual-friends" *ngIf="user.mutualFriendCount && user.mutualFriendCount > 0">
+                • {{ user.mutualFriendCount }} mutual
+              </span>
+              <span *ngIf="isUserOnline(user)" class="online-status">
+                • <span class="status-dot"></span> Online
+              </span>
+              <span *ngIf="!isUserOnline(user) && user.lastSeen" class="offline-status">
+                • {{ user.lastSeen }}
+              </span>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button *ngIf="!user.isFriend && !user.requestSent && !user.hasIncomingRequest"
+                    class="btn add-friend"
+                    (click)="addFriend(user.userHandle)"
+                    [disabled]="actionLoading[user.userHandle]">
+              Add Friend
+            </button>
+
+            <button *ngIf="user.requestSent"
+                    class="btn decline"
+                    (click)="cancelRequest(user.userHandle)"
+                    [disabled]="actionLoading[user.userHandle]">
+              Cancel Request
+            </button>
+
+            <button *ngIf="user.hasIncomingRequest"
+                    class="btn accept"
+                    (click)="acceptRequest(getIncomingRequestId(user.userHandle)!)"
+                    [disabled]="actionLoading[getIncomingRequestId(user.userHandle)!]">
+              Accept
+            </button>
+
+            <button class="btn remove"
+                    (click)="removeFromSuggestion(user.userHandle)"
+                    [disabled]="actionLoading[user.userHandle]">
+              Remove
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- People You May Know Card -->
+    <section *ngIf="mutualSuggestions.length > 0 || loading" class="card">
+      <h2 class="card-title">
+        👥 People You May Know
+        <span class="subtitle" *ngIf="!loading && mutualSuggestions.length > 0">
+          {{ mutualSuggestions.length }} {{ mutualSuggestions.length === 1 ? 'suggestion' : 'suggestions' }}
+        </span>
+      </h2>
+      <div *ngIf="loading" class="loading">Loading...</div>
+      <div class="list">
+        <div *ngFor="let user of mutualSuggestions; let last = last" class="item" [class.last]="last">
+          <div class="profile-pic-container">
+            <img [src]="user.profilePictureUrl || '/assets/default-avatar.png'" 
+                 [alt]="user.displayName" 
+                 class="profile-pic"
+                 (click)="navigateToProfile(user.id)">
+            <span *ngIf="isUserOnline(user)" class="online-indicator" [title]="getOnlineStatusText(user)"></span>
+          </div>
+
+          <div class="user-info">
+            <span class="user-name" (click)="navigateToProfile(user.id)">
+              {{ user.displayName }}
+            </span>
+            
+            <div class="user-metadata">
+              <span class="mutual-friends" *ngIf="user.mutualFriendCount && user.mutualFriendCount > 0">
+                {{ user.mutualFriendCount }} mutual friend{{ user.mutualFriendCount > 1 ? 's' : '' }}
+              </span>
+              <span *ngIf="isUserOnline(user)" class="online-status">
+                • <span class="status-dot"></span> Online
+              </span>
+              <span *ngIf="!isUserOnline(user) && user.lastSeen" class="offline-status">
+                • {{ user.lastSeen }}
+              </span>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button *ngIf="!user.isFriend && !user.requestSent && !user.hasIncomingRequest"
+                    class="btn add-friend"
+                    (click)="addFriend(user.userHandle)"
+                    [disabled]="actionLoading[user.userHandle]">
+              Add Friend
+            </button>
+
+            <button *ngIf="user.requestSent"
+                    class="btn decline"
+                    (click)="cancelRequest(user.userHandle)"
+                    [disabled]="actionLoading[user.userHandle]">
+              Cancel Request
+            </button>
+
+            <button *ngIf="user.hasIncomingRequest"
+                    class="btn accept"
+                    (click)="acceptRequest(getIncomingRequestId(user.userHandle)!)"
+                    [disabled]="actionLoading[getIncomingRequestId(user.userHandle)!]">
+              Accept
+            </button>
+
+            <button class="btn remove"
+                    (click)="removeFromSuggestion(user.userHandle)"
+                    [disabled]="actionLoading[user.userHandle]">
+              Remove
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Empty State -->
+    <div *ngIf="!loading && mutualSuggestions.length === 0 && nearbyUsers.length === 0 && incomingRequests.length === 0" class="empty-state">
+      <svg width="112" height="112" viewBox="0 0 112 112" fill="none">
+        <circle cx="56" cy="56" r="56" fill="#F3F4F6"/>
+        <path d="M56 32c-8.837 0-16 7.163-16 16s7.163 16 16 16 16-7.163 16-16-7.163-16-16-16zm0 44c-13.255 0-24 10.745-24 24h48c0-13.255-10.745-24-24-24z" fill="#9CA3AF"/>
+      </svg>
+      <h3>No Suggestions Available</h3>
+      <p>Friend suggestions will appear here when available.</p>
+      <button class="btn add-friend" style="margin-top: 16px;" (click)="checkLocationAndLoad()">
+        Refresh Suggestions
+      </button>
+    </div>
+  </main>
+</div>

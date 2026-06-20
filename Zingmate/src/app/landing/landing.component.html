@@ -1,0 +1,23 @@
+<div class="container">
+    <div class="left-side">
+  <img src="assets/logo.png" alt="Zingmate" class="logo-img" />
+  <p class="tagline">Connect to the world around you on Zingmate.</p>
+</div>
+
+
+    <div class="right-side">
+      <!-- Login Card -->
+      <div class="login-card">
+        <form [formGroup]="loginForm" (ngSubmit)="onLogin()">
+          <input type="text" formControlName="email" placeholder="Email or phone number" />
+          <input type="password" formControlName="password" placeholder="Password" />
+          <button type="submit" class='login-btn'>Log In</button>
+          <a href="#">Forgotten password?</a>
+        </form>
+        <hr>
+        <button class="signup-btn">Create New Account</button>
+      </div>
+
+
+      <p class='text-bold'>Create a Page for a celebrity, brand or business.</p>
+  </div>

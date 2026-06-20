@@ -1,0 +1,156 @@
+<app-header></app-header>
+
+<div class="chat-container">
+
+  <!-- LEFT SIDEBAR -->
+  <aside class="conversations-sidebar">
+    <div class="sidebar-header">
+      <h2>Chats</h2>
+      <button class="new-chat-btn">
+        <i class="fa fa-edit"></i>
+      </button>
+    </div>
+
+    <div class="search-box">
+      <i class="fa fa-search search-icon"></i>
+      <input type="text" placeholder="Search messages">
+    </div>
+
+    <div class="conversations-list">
+
+      <div *ngFor="let conv of conversations$ | async"
+           class="conversation-item"
+           [class.active]="selectedConversation?.id === conv.id"
+           (click)="selectConversation(conv)">
+
+        <div class="avatar-container">
+          <img
+            [src]="getImageUrl(conv.otherUserPhoto)"
+            alt="avatar"
+            class="avatar">
+          <span class="online-dot" [class.active]="conv.isOnline"></span>
+        </div>
+
+        <div class="conversation-info">
+          <div class="top-row">
+            <span class="name">{{ conv.otherUserName }}</span>
+            <span class="time">{{ conv.lastMessageTimeAgo }}</span>
+          </div>
+          <div class="status-row">
+            <!-- <span class="message-preview">{{ conv.lastMessage || 'No messages' }}</span>
+            <span *ngIf="conv.unreadCount" class="unread-badge">{{ conv.unreadCount }}</span> -->
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </aside>
+
+  <!-- MAIN CHAT AREA -->
+  <main *ngIf="selectedConversation; else emptyState" class="chat-main">
+
+    <!-- HEADER -->
+    <header class="chat-header">
+      <div class="user-info">
+        <img
+          [src]="getImageUrl(selectedConversation.otherUserPhoto)"
+          alt="avatar"
+          class="avatar">
+
+        <div class="user-details">
+          <h3>{{ selectedConversation.otherUserName }}</h3>
+          <span class="status" [class.online]="selectedConversation.isOnline">
+            <span class="status-dot"></span>
+            {{ selectedConversation.isOnline ? 'Online' : 'Offline' }}
+          </span>
+        </div>
+      </div>
+
+      <div class="chat-actions">
+        <button class="action-btn" title="Voice call">
+          <i class="fa fa-phone"></i>
+        </button>
+
+        <button class="action-btn" title="Video call">
+          <i class="fa fa-video-camera"></i>
+        </button>
+
+        <button class="action-btn" title="Info">
+          <i class="fa fa-info-circle"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- MESSAGES -->
+    <div #messagesContainer class="messages-area">
+
+      <div *ngFor="let msg of messages$ | async"
+           class="message-wrapper"
+           [class.own]="msg.isOwn">
+
+        <img
+          *ngIf="!msg.isOwn"
+          [src]="getImageUrl(msg.senderPhoto)"
+          alt="avatar"
+          class="message-avatar">
+
+        <div class="message-bubble" [class.own]="msg.isOwn">
+          <p>{{ msg.content }}</p>
+          <span class="message-time">{{ formatTime(msg.sentAt) }}</span>
+        </div>
+
+        <span *ngIf="msg.isOwn" class="message-status">
+          <i class="fa fa-check"></i><i class="fa fa-check"></i>
+        </span>
+      </div>
+
+      <div *ngIf="isTyping" class="message-wrapper">
+        <img
+          [src]="getImageUrl(selectedConversation.otherUserPhoto)"
+          alt="avatar"
+          class="message-avatar">
+        <div class="message-bubble typing">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- INPUT -->
+    <div class="input-area">
+      <button class="input-icon-btn">
+        <i class="fa fa-smile-o"></i>
+      </button>
+
+      <button class="input-icon-btn">
+        <i class="fa fa-paperclip"></i>
+      </button>
+
+      <input
+        type="text"
+        placeholder="Type a message..."
+        [(ngModel)]="messageText"
+        (keydown.enter)="sendMessage()"
+        class="message-input">
+
+      <button
+        class="send-btn"
+        (click)="sendMessage()"
+        [disabled]="!messageText.trim()">
+        <i class="fa fa-paper-plane"></i>
+      </button>
+    </div>
+
+  </main>
+
+  <ng-template #emptyState>
+    <div class="empty-state">
+      <h3>No conversation selected</h3>
+      <p>Choose a chat to start messaging</p>
+    </div>
+  </ng-template>
+
+</div>

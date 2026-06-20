@@ -1,0 +1,306 @@
+<div *ngIf="post && isVisible" class="post-card">
+  <!-- Post Header -->
+  <div class="post-header">
+    <img 
+      [src]="getImageUrl(post.user.profilePicture)" 
+      alt="{{ post.user.displayName }}"
+      class="post-avatar"
+      [routerLink]="['/friends/profile', post.user.id]"
+    />
+    
+    <div class="post-user-info">
+      <div class="user-name-row">
+        <h3 class="post-author" [routerLink]="['/friends/profile', post.user.id]">
+          {{ post.user.displayName }}
+        </h3>
+        
+        <div *ngIf="post.taggedUsers && post.taggedUsers.length > 0" class="tagged-with">
+          is with
+          <span *ngFor="let user of post.taggedUsers; let isLast = last">
+            <a [routerLink]="['/friends/profile', user.id]" class="tagged-user">{{ user.displayName }}</a>{{ isLast ? '' : ', ' }}
+          </span>
+        </div>
+      </div>
+      
+      <div class="post-meta-row">
+        <span class="post-time">{{ post.ago }}</span>
+        <span class="dot-separator">•</span>
+        <span class="visibility-badge" [ngClass]="'visibility-' + post.visibility.toLowerCase()">
+          <i [class]="getVisibilityIcon()"></i>
+          {{ getVisibilityText() }}
+        </span>
+      </div>
+    </div>
+
+    <div class="post-menu" (clickOutside)="menuOpen = false">
+      <button class="menu-trigger" (click)="menuOpen = !menuOpen">
+        <i class="fas fa-ellipsis-h"></i>
+      </button>
+      
+      <div *ngIf="menuOpen" class="menu-dropdown">
+        <ng-container *ngIf="isAuthor">
+          <button class="menu-item" (click)="startEdit(); menuOpen = false">
+            <i class="fas fa-edit"></i>
+            <span>Edit Post</span>
+          </button>
+          <button class="menu-item danger" (click)="deletePost(); menuOpen = false">
+            <i class="fas fa-trash-alt"></i>
+            <span>Delete Post</span>
+          </button>
+          <div class="menu-divider"></div>
+        </ng-container>
+        
+        <button class="menu-item" (click)="savePost(); menuOpen = false">
+          <i class="fas fa-bookmark"></i>
+          <span>Save Post</span>
+        </button>
+        
+        <button class="menu-item" (click)="copyLink(); menuOpen = false">
+          <i class="fas fa-link"></i>
+          <span>Copy Link</span>
+        </button>
+        
+        <ng-container *ngIf="!isAuthor">
+          <div class="menu-divider"></div>
+          <button class="menu-item danger" (click)="blockUser(); menuOpen = false">
+            <i class="fas fa-ban"></i>
+            <span>Block {{ post.user.displayName }}</span>
+          </button>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+
+  <!-- Post Content -->
+  <div class="post-content">
+    <!-- Text Content -->
+    <div *ngIf="!editing" class="post-text-container">
+      <p class="post-text" [class.expanded]="showFullText">
+        {{ showFullText ? post.text : (post.text | slice:0:300) }}
+      </p>
+      <button 
+        *ngIf="post.text && post.text.length > 300" 
+        class="see-more-btn"
+        (click)="toggleText()"
+      >
+        {{ showFullText ? 'See Less' : 'See More' }}
+      </button>
+      
+      <!-- Hashtags -->
+      <div *ngIf="post.hashtags && post.hashtags.length > 0" class="hashtags-container">
+        <span 
+          *ngFor="let hashtag of post.hashtags" 
+          class="hashtag-link"
+          (click)="navigateToHashtag(hashtag)"
+        >
+          {{ hashtag }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Edit Mode -->
+    <div *ngIf="editing" class="edit-mode">
+      <textarea [(ngModel)]="editText" class="edit-textarea"></textarea>
+      
+      <div class="edit-options">
+        <select [(ngModel)]="editVisibility" class="visibility-select-edit">
+          <option value="PUBLIC">Public</option>
+          <option value="FRIENDS">Friends</option>
+          <option value="PRIVATE">Only me</option>
+        </select>
+      </div>
+
+      <div class="edit-actions">
+        <button class="btn-cancel" (click)="cancelEdit()">Cancel</button>
+        <button class="btn-save" (click)="updatePost()">Save Changes</button>
+      </div>
+    </div>
+
+    <!-- Media Content -->
+    <div *ngIf="post.imageUrl" class="post-media-container">
+      <img [src]="getImageUrl(post.imageUrl)" alt="Post image" class="post-media-image" />
+    </div>
+    
+    <div *ngIf="post.videoUrl" class="post-media-container">
+      <video [src]="getImageUrl(post.videoUrl)" controls class="post-media-video"></video>
+    </div>
+
+    <!-- Shared Post -->
+    <div *ngIf="post.originalPost" class="shared-post-container">
+      <div class="shared-post-label">
+        <i class="fas fa-share"></i>
+        <span>Shared Post</span>
+      </div>
+      <app-post-card 
+        [post]="post.originalPost" 
+        [isSharedPost]="true"
+        (postUpdated)="refreshPost()" 
+        (postDeleted)="refreshPost()"
+      ></app-post-card>
+    </div>
+  </div>
+
+  <!-- Post Stats -->
+  <div class="post-stats" *ngIf="getTotalReactions() > 0 || post.commentCount > 0 || post.shareCount > 0">
+    <div class="reactions-stats-row">
+      <!-- My Reaction Display -->
+      <div *ngIf="post.myReaction" class="my-reaction-display">
+        <span class="my-reaction-emoji">{{ getEmoji(post.myReaction) }}</span>
+        <span class="reaction-count-text">{{ getTotalReactions() }}</span>
+      </div>
+
+      <!-- All Reactions (if no personal reaction) -->
+      <div *ngIf="!post.myReaction && getTotalReactions() > 0" class="reactions-stats" (click)="showReactors()">
+        <div class="reaction-emojis">
+          <span 
+            *ngFor="let reaction of getSortedReactions() | slice:0:3" 
+            class="reaction-emoji-badge"
+            [title]="getReactionDisplay(reaction.key).label"
+          >
+            {{ getEmoji(reaction.key) }}
+          </span>
+        </div>
+        <span class="reaction-count">{{ getTotalReactions() }}</span>
+      </div>
+    </div>
+
+    <div class="engagement-stats">
+      <span class="stat-item" (click)="toggleComments()">
+        {{ post.commentCount || 0 }} {{ post.commentCount === 1 ? 'comment' : 'comments' }}
+      </span>
+      <span class="stat-item" (click)="showShares()">
+        {{ post.shareCount || 0 }} {{ post.shareCount === 1 ? 'share' : 'shares' }}
+      </span>
+    </div>
+  </div>
+
+  <!-- Action Buttons -->
+  <div class="post-actions" *ngIf="!isSharedPost">
+    <div 
+      class="reaction-container"
+      (mouseenter)="onReactionButtonEnter()"
+      (mouseleave)="onReactionButtonLeave()"
+    >
+      <button 
+        class="action-button" 
+        [class.reacted]="!!post.myReaction"
+        (click)="quickReaction()"
+        data-action="like"
+      >
+        <span *ngIf="post?.myReaction; else defaultReaction" class="reaction-display">
+          {{ getReactionDisplay(post.myReaction).emoji }}
+          <span class="reaction-label">{{ getReactionDisplay(post.myReaction).label }}</span>
+        </span>
+        <ng-template #defaultReaction>
+          <i class="far fa-thumbs-up"></i>
+          <span>Like</span>
+        </ng-template>
+      </button>
+
+      <div 
+        *ngIf="reactionMenuOpen" 
+        class="reaction-picker"
+      >
+        <button 
+          class="reaction-option"
+          (click)="reactWithType('LIKE', $event)"
+          title="Like"
+        >
+          👍
+        </button>
+        <button 
+          class="reaction-option"
+          (click)="reactWithType('LOVE', $event)"
+          title="Love"
+        >
+          ❤️
+        </button>
+        <button 
+          class="reaction-option"
+          (click)="reactWithType('HAHA', $event)"
+          title="Haha"
+        >
+          😂
+        </button>
+        <button 
+          class="reaction-option"
+          (click)="reactWithType('WOW', $event)"
+          title="Wow"
+        >
+          😮
+        </button>
+        <button 
+          class="reaction-option"
+          (click)="reactWithType('SAD', $event)"
+          title="Sad"
+        >
+          😢
+        </button>
+        <button 
+          class="reaction-option"
+          (click)="reactWithType('ANGRY', $event)"
+          title="Angry"
+        >
+          😡
+        </button>
+      </div>
+    </div>
+
+    <button 
+      class="action-button" 
+      [class.active]="showComments" 
+      (click)="toggleComments()"
+      data-action="comment"
+    >
+      <i class="far fa-comment"></i>
+      <span>Comment</span>
+    </button>
+
+    <button class="action-button" (click)="openShareModal()">
+      <i class="far fa-share-square"></i>
+      <span>Share</span>
+    </button>
+  </div>
+
+  <!-- Comments Section -->
+  <div *ngIf="showComments && post" class="comments-section">
+    <app-comments 
+      [postId]="post.id" 
+      [comments]="post.comments" 
+      [reactors]="post.reactors"
+      (commentAdded)="refreshPost()"
+    ></app-comments>
+  </div>
+
+  <!-- Share Modal -->
+  <div *ngIf="showShareModal" class="modal-overlay" (click)="cancelShare()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Share Post</h3>
+        <button class="modal-close" (click)="cancelShare()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      
+      <div class="modal-body">
+        <textarea 
+          [(ngModel)]="shareText" 
+          placeholder="Say something about this..."
+          class="share-textarea"
+          rows="4"
+        ></textarea>
+
+        <select [(ngModel)]="shareVisibility" class="visibility-select-modal">
+          <option value="PUBLIC">Public</option>
+          <option value="FRIENDS">Friends</option>
+          <option value="PRIVATE">Only me</option>
+        </select>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-cancel" (click)="cancelShare()">Cancel</button>
+        <button class="btn-share" (click)="sharePost()">Share Now</button>
+      </div>
+    </div>
+  </div>
+</div>

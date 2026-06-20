@@ -1,0 +1,66 @@
+<div class="layout">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-content">
+      <h2 class="sidebar-title">Friend Requests</h2>
+      <div *ngIf="successMessage" class="alert alert-success">{{ successMessage }}</div>
+      <div *ngIf="errorMessage && !loading" class="alert alert-error">{{ errorMessage }}</div>
+      
+      <!-- Loading Skeleton -->
+      <div *ngIf="loading" class="skeleton-container">
+        <div class="skeleton-list-item" *ngFor="let _ of [1,2,3]"></div>
+      </div>
+
+      <!-- Requests List -->
+      <ul class="request-list" *ngIf="!loading">
+        <li *ngFor="let request of incomingRequests" 
+            class="request-item" 
+            [ngClass]="{'selected': selectedUserId === request.senderId}"
+            (click)="selectUser(request.senderId)">
+          <img [src]="request.senderProfilePicture || 'https://via.placeholder.com/50'" 
+               alt="{{ request.senderDisplayName }}" class="avatar-small"/>
+          <div class="request-info">
+            <h3 class="request-name">{{ request.senderDisplayName || 'Unknown User' }}</h3>
+            <p class="request-meta">{{ request.mutualFriendCount || 0 }} mutual friends • {{ request.ago }}</p>
+          </div>
+        </li>
+        <li *ngIf="incomingRequests.length === 0" class="empty-state">
+          <div class="empty-icon">📩</div>
+          <p class="empty-text">No pending friend requests</p>
+        </li>
+      </ul>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <div *ngIf="!selectedUser && !loading" class="empty-state">
+      <div class="empty-icon">👤</div>
+      <p class="empty-text">Select a friend request to view their profile</p>
+    </div>
+    <div *ngIf="loading" class="skeleton-container">
+      <div class="skeleton-card"></div>
+    </div>
+    <div *ngIf="selectedUser && selectedUserId" class="profile-preview">
+      <div class="profile-header">
+        <img [src]="selectedUser.profilePicture ? baseUrl + selectedUser.profilePicture : 'https://via.placeholder.com/150'" 
+             alt="{{ selectedUser.displayName || 'Unknown User' }}" class="profile-picture"/>
+        <div class="profile-info">
+          <h2 class="profile-name">{{ selectedUser.displayName || 'Unknown User' }}</h2>
+          <p class="profile-meta">{{ selectedUser.userHandle }}</p>
+          <p class="profile-meta">{{ selectedUser.friendCount || 0 }} friends</p>
+          <p class="profile-meta">{{ selectedUser.bio || 'No bio available' }}</p>
+        </div>
+      </div>
+      <div class="profile-actions">
+        <button *ngIf="getRequestId(selectedUserId)" 
+                (click)="acceptRequest(getRequestId(selectedUserId)!)" 
+                class="btn btn-primary">Confirm Request</button>
+        <button *ngIf="getRequestId(selectedUserId)" 
+                (click)="declineRequest(getRequestId(selectedUserId)!)" 
+                class="btn btn-secondary">Delete Request</button>
+        <button (click)="navigateToProfile(selectedUserId)" class="btn btn-secondary">View Full Profile</button>
+      </div>
+    </div>
+  </main>
+</div>

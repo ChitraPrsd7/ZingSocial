@@ -1,0 +1,125 @@
+<div class="gesture-control-container" [class.panel-expanded]="isExpanded">
+  <!-- Trigger Toggle Button -->
+  <button 
+    id="gesture-trigger-btn"
+    class="trigger-btn" 
+    (click)="togglePanel()" 
+    matTooltip="Gesture Control Assistant"
+  >
+    <span class="pulse-ring" *ngIf="isEnabled"></span>
+    <i class="fas" [class.fa-hand-paper]="!isEnabled" [class.fa-video]="isEnabled"></i>
+  </button>
+
+  <!-- Expanded Dashboard Panel -->
+  <div class="gesture-dashboard" *ngIf="isExpanded">
+    <div class="dashboard-header">
+      <h3><i class="fas fa-magic"></i> ZingMate Gesture AI</h3>
+      <button 
+        id="gesture-close-btn"
+        class="close-btn" 
+        (click)="togglePanel()"
+      >
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <!-- Active Camera Preview Section -->
+    <div class="camera-preview-container">
+      <div class="camera-placeholder" *ngIf="!isEnabled && !isLoading">
+        <i class="fas fa-video-slash"></i>
+        <p>Gesture Control is disabled</p>
+      </div>
+
+      <div class="loader-overlay" *ngIf="isLoading">
+        <div class="spinner"></div>
+        <p>Loading AI models...</p>
+      </div>
+
+      <video 
+        #gestureVideo 
+        width="320" 
+        height="240" 
+        autoplay 
+        muted 
+        playsinline 
+        [style.display]="isEnabled ? 'block' : 'none'"
+      ></video>
+      <canvas 
+        #gestureCanvas 
+        width="320" 
+        height="240" 
+        [style.display]="isEnabled ? 'block' : 'none'"
+      ></canvas>
+
+      <!-- Dynamic Gesture Overlay Badge -->
+      <div 
+        class="gesture-overlay-badge" 
+        *ngIf="isEnabled && handPresent && currentGestureLabel !== 'none'"
+      >
+        <span class="overlay-emoji">{{ getGestureEmoji(currentGestureLabel) }}</span>
+        <span class="overlay-label">{{ formatGestureLabel(currentGestureLabel) }}</span>
+      </div>
+    </div>
+
+    <!-- Info Metrics Section -->
+    <div class="dashboard-body">
+      <div class="toggle-control">
+        <span>Enable Assistant</span>
+        <label class="switch">
+          <input 
+            id="gesture-system-toggle"
+            type="checkbox" 
+            [checked]="isEnabled" 
+            (change)="toggleSystem()"
+          >
+          <span class="slider round"></span>
+        </label>
+      </div>
+
+      <!-- Rich Debug Panel Section -->
+      <div class="metrics-grid" *ngIf="isEnabled">
+        <div class="metric-card">
+          <span class="label">FPS</span>
+          <span class="value">{{ currentFps }}</span>
+        </div>
+        <div class="metric-card">
+          <span class="label">Hand State</span>
+          <span class="value" [class.text-success]="handPresent" [class.text-muted]="!handPresent">
+            {{ handPresent ? 'DETECTED' : 'NO HAND' }}
+          </span>
+        </div>
+        <div class="metric-card">
+          <span class="label">Status</span>
+          <span class="value text-success" *ngIf="status === 'running'">ACTIVE</span>
+          <span class="value text-warning" *ngIf="status === 'loading'">LOADING</span>
+          <span class="value text-danger" *ngIf="status === 'error'">ERROR</span>
+        </div>
+        <div class="metric-card">
+          <span class="label">Last Action</span>
+          <span class="value action-value" [title]="lastAction || 'None'">
+            {{ lastAction || 'None' }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Real-time classification confidence -->
+      <div class="gesture-display" *ngIf="isEnabled && currentGestureLabel !== 'none'">
+        <span class="gesture-name">{{ formatGestureLabel(currentGestureLabel) }}</span>
+        <div class="confidence-bar">
+          <div class="fill" [style.width.%]="currentConfidence * 100"></div>
+        </div>
+        <span class="confidence-val">{{ (currentConfidence * 100).toFixed(0) }}% confidence</span>
+      </div>
+
+      <div class="quick-help">
+        <h4><i class="fas fa-question-circle"></i> Quick Guide</h4>
+        <ul>
+          <li>✊ <strong>Closed Fist</strong>: Scroll Down</li>
+          <li>☝️ <strong>Point Up</strong>: Scroll Up</li>
+          <li>👍 <strong>Thumbs Up</strong>: Like Post</li>
+          <li>👋 <strong>Wave Hand</strong>: Open Chat</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>

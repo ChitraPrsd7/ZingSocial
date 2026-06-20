@@ -1,0 +1,62 @@
+<div class="appointment-list-container">
+  <div class="header-section">
+    <h3>Doctor Appointment List</h3>
+    <div class="actions">
+      <button class="btn btn-outline-secondary" title="Download">
+        <i class="fa fa-download"></i>
+      </button>
+      <button class="btn btn-primary" (click)="addAppointment()">Book Appointment</button>
+      <!-- <button class="btn btn-secondary">Summary</button> -->
+      <!-- <button class="btn btn-outline-secondary" title="Filter">
+        <i class="fa fa-filter"></i>
+      </button> -->
+    </div>
+  </div>
+
+  <table class="table table-bordered table-striped">
+    <thead>
+      <tr>
+        <th>Hospid</th>
+        <th>Ipdno</th>
+        <th>Date</th>
+        <th>Patient Name</th>
+        <th>Age/Gender</th>
+        <th>Address</th>
+        <th>Phone</th>
+        <th>Doctor</th>
+        <th>Status</th>
+        <th class="text-center">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let a of appointments">
+        <td>{{ a.hospid }}</td>
+        <td>{{ a.ipdno }}</td>
+        <td>{{ a.date }}</td>
+        <td>{{ a.patientName }}</td>
+        <td>{{ a.age }}/{{ a.gender }}</td>
+        <td>{{ a.address }}</td>
+        <td>{{ a.phone }}</td>
+        <td>{{ a.doctor }}</td>
+        <td>
+          <span [ngClass]="{
+            'status-confirmed': a.status === 'Confirmed',
+            'status-pending': a.status === 'Pending',
+            'status-cancelled': a.status === 'Cancelled'
+          }">
+            {{ a.status }}
+          </span>
+        </td>
+        <td class="text-center">
+          <button class="btn btn-sm btn-info" (click)="viewAppointment(a.id)">View</button>
+          <!-- <button class="btn btn-sm btn-warning" (click)="editAppointment(a.id)">Edit</button> -->
+          <!-- <button class="btn btn-sm btn-danger" (click)="deleteAppointment(a.id)">Delete</button> -->
+        </td>
+      </tr>
+
+      <tr *ngIf="appointments.length === 0">
+        <td colspan="10" class="text-center text-muted">No data available</td>
+      </tr>
+    </tbody>
+  </table>
+</div>

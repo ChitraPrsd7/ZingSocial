@@ -1,0 +1,123 @@
+/* ✅ Desktop / default header stays exactly as before */
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start; /* logo on left */
+  padding: 12px 20px;
+  border-bottom: 1px solid #ddd;
+  background-color: #fff;
+  font-family: Arial, sans-serif;
+  z-index: 1000;
+  flex-wrap: nowrap;           /* single row */
+  overflow-x: auto;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.logo img {
+  height: 60px;   /* desktop logo */
+  width: auto;
+  margin-right: 20px;
+}
+
+/* Push login form to the right */
+.login-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+  margin-left: auto;  /* push to right */
+}
+
+.login-form input {
+  padding: 6px 8px;
+  border: 1px solid #ccc;
+
+  font-size: 14px;
+  width: 150px;
+}
+
+.login-form button {
+  background-color: #6366f1;
+  color: #fff;
+  border: none;
+  padding: 6px 12px;
+  font-size: 14px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.login-form button:hover {
+  background-color: rgba(84, 84, 214, 0.837);
+}
+
+.forgot-link {
+  color: #6366f1;
+  font-size: 14px;
+  text-decoration: none;
+  margin-left: 10px;
+}
+
+.forgot-link:hover {
+  text-decoration: underline;
+}
+
+.info-snackbar {
+  background: #2196f3; /* blue */
+  color: #fff;
+}
+
+.error-snackbar {
+  background: #f44336; /* red */
+  color: #fff;
+}
+
+
+/* 📱 Mobile ultra-compact adjustments - single row, right side */
+@media (max-width: 768px) {
+  .header {
+    padding: 2px 4px;
+    flex-wrap: nowrap;
+    overflow-x: hidden;
+  }
+
+  .logo img {
+    height: 24px;
+    margin-right: 4px;
+  }
+
+  .login-form {
+    margin-left: auto;  /* stays on right */
+    gap: 5px;
+  }
+
+  .login-form input + input {
+    margin-left: 4px;  /* gap between email and password */
+  }
+
+  .login-form input {
+    width: 60px;
+    padding: 2px 2px;
+    font-size: 9px;
+  }
+
+  .login-form button {
+    padding: 2px 4px;
+    font-size: 9px;
+  }
+
+  .forgot-link {
+    font-size: 9px;
+    margin-left: 2px;
+  }
+}

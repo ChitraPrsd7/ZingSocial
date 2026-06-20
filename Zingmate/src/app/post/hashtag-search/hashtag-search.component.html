@@ -1,0 +1,21 @@
+<div class="hashtag-search-container">
+  <div class="hashtag-header">
+    <h2>Posts with <span class="hashtag-highlight">#{{ hashtag }}</span></h2>
+  </div>
+
+  <mat-spinner *ngIf="loading" class="spinner" diameter="50"></mat-spinner>
+
+  <div *ngIf="!loading && posts.length === 0" class="no-posts">
+    <p>No posts found for <span class="hashtag-highlight">#{{ hashtag }}</span>.</p>
+    <button class="explore-button" (click)="navigateToHome()">Explore More</button>
+  </div>
+
+  <div class="posts-container">
+    <app-post-card
+      *ngFor="let post of posts; trackBy: trackByPostId"
+      [post]="post"
+      (postUpdated)="onPostUpdated()"
+      (postDeleted)="onPostUpdated()"
+    ></app-post-card>
+  </div>
+</div>

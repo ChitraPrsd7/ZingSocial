@@ -1,0 +1,160 @@
+<div class="create-post-card">
+  <form [formGroup]="postForm" (ngSubmit)="createPost()">
+    <!-- Header with Avatar -->
+    <div class="create-post-header">
+      <img 
+        [src]="getImageUrl(currentUser?.profilePicture)" 
+        alt="Your avatar"
+        class="user-avatar-post"
+      />
+      <textarea
+        formControlName="text"
+        placeholder="What's on your mind?"
+        class="post-textarea"
+        rows="1"
+        (input)="autoResize($event)"
+      ></textarea>
+    </div>
+
+    <!-- Tagged Users -->
+    <div class="tagged-section" *ngIf="selectedTags.length > 0">
+      <span class="section-label"><i class="fas fa-user-tag"></i> Tagged:</span>
+      <div class="tag-chips">
+        <span *ngFor="let user of selectedTags" class="tag-chip">
+          <img [src]="getImageUrl(user.profilePicture)" alt="{{ user.displayName }}" class="tag-avatar" />
+          {{ user.displayName }}
+          <button type="button" (click)="removeTag(user)" class="remove-chip">
+            <i class="fas fa-times"></i>
+          </button>
+        </span>
+      </div>
+    </div>
+
+    <!-- Hashtags -->
+    <div class="hashtag-section" *ngIf="hashtags.length > 0">
+      <span class="section-label"><i class="fas fa-hashtag"></i> Hashtags:</span>
+      <div class="tag-chips">
+        <span *ngFor="let hashtag of hashtags" class="hashtag-chip">
+          {{ hashtag }}
+          <button type="button" (click)="removeHashtag(hashtag)" class="remove-chip">
+            <i class="fas fa-times"></i>
+          </button>
+        </span>
+      </div>
+    </div>
+
+    <!-- Image Preview -->
+    <div class="image-preview-container" *ngIf="imagePreview">
+      <img [src]="imagePreview" alt="Preview" class="preview-image" />
+      <button type="button" class="remove-image" (click)="removeImage()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <!-- Action Toolbar -->
+    <div class="post-actions">
+      <div class="action-buttons">
+        <label class="action-btn">
+          <i class="fas fa-image"></i>
+          <span>Photo</span>
+          <input type="file" accept="image/*" hidden (change)="onImageSelected($event)" />
+        </label>
+        
+        <button type="button" class="action-btn" (click)="toggleTagSearch()">
+          <i class="fas fa-user-tag"></i>
+          <span>Tag Friends</span>
+        </button>
+        
+        <button type="button" class="action-btn" (click)="toggleHashtagInput()">
+          <i class="fas fa-hashtag"></i>
+          <span>Add Hashtag</span>
+        </button>
+        
+        <button type="button" class="action-btn">
+          <i class="fas fa-map-marker-alt"></i>
+          <span>Location</span>
+        </button>
+      </div>
+
+      <div class="submit-section">
+        <select formControlName="visibility" class="visibility-select">
+          <option value="PUBLIC">
+            <i class="fas fa-globe"></i> Public
+          </option>
+          <option value="FRIENDS">Friends</option>
+          <option value="PRIVATE">Only me</option>
+        </select>
+        
+        <button
+          type="submit"
+          class="submit-btn"
+          [disabled]="postForm.invalid || isCreatingPost"
+          [class.loading]="isCreatingPost"
+        >
+          <i class="fas fa-paper-plane" *ngIf="!isCreatingPost"></i>
+          <i class="fas fa-spinner fa-spin" *ngIf="isCreatingPost"></i>
+          <span>{{ isCreatingPost ? 'Posting...' : 'Post' }}</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Tag Search Dropdown -->
+    <div class="tag-search-dropdown" *ngIf="showTagSearch" [@slideDown]>
+      <div class="dropdown-header">
+        <h4>Tag Friends</h4>
+        <button type="button" class="close-dropdown" (click)="showTagSearch = false">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <input
+        type="text"
+        [(ngModel)]="searchTerm"
+        (input)="searchUsers()"
+        [ngModelOptions]="{standalone: true}"
+        placeholder="Search friends to tag..."
+        class="search-input-tag"
+        autofocus
+      />
+      <div class="search-results-dropdown" *ngIf="searchResults.length > 0">
+        <div 
+          *ngFor="let user of searchResults" 
+          (click)="addTag(user)" 
+          class="search-result-item"
+        >
+          <img [src]="getImageUrl(user.profilePicture)" alt="{{ user.displayName }}" class="result-avatar" />
+          <div class="result-info">
+            <span class="result-name">{{ user.displayName }}</span>
+            <span class="result-handle">@{{ user.userHandle }}</span>
+          </div>
+        </div>
+      </div>
+      <div *ngIf="searchTerm && searchResults.length === 0" class="no-results">
+        <i class="fas fa-search"></i>
+        <p>No friends found</p>
+      </div>
+    </div>
+
+    <!-- Hashtag Input -->
+    <div class="hashtag-input-section" *ngIf="showHashtagInput" [@slideDown]>
+      <div class="dropdown-header">
+        <h4>Add Hashtags</h4>
+        <button type="button" class="close-dropdown" (click)="showHashtagInput = false">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="hashtag-input-wrapper">
+        <input
+          formControlName="hashtags"
+          placeholder="Type hashtag and press Enter..."
+          (keyup.enter)="addHashtag()"
+          class="hashtag-input-field"
+          autofocus
+        />
+        <button type="button" class="add-hashtag-btn" (click)="addHashtag()">
+          <i class="fas fa-plus"></i>
+        </button>
+      </div>
+      <small class="hint-text">Press Enter or click + to add hashtag</small>
+    </div>
+  </form>
+</div>

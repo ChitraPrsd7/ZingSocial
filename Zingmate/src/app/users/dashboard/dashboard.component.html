@@ -1,0 +1,105 @@
+<div class="dashboard-container">
+  <!-- LEFT SIDEBAR NAVIGATION -->
+  <nav class="left-nav">
+    <div class="nav-section">
+      <button class="nav-item" [class.active]="isActive('home')" (click)="navigate('home')">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 12l9-9 9 9v9a2 2 0 01-2 2h-4v-6H9v6H5a2 2 0 01-2-2v-9z"/>
+          </svg>
+        </span>
+        <span class="nav-label">Feed Hub</span>
+      </button>
+
+      <button class="nav-item" [class.active]="isActive('clips')" (click)="navigate('clips')">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="2" width="20" height="20" rx="2" ry="2"></rect>
+            <line x1="7" y1="2" x2="7" y2="22"></line>
+            <line x1="17" y1="2" x2="17" y2="22"></line>
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+            <line x1="2" y1="7" x2="7" y2="7"></line>
+            <line x1="2" y1="17" x2="7" y2="17"></line>
+            <line x1="17" y1="17" x2="22" y2="17"></line>
+            <line x1="17" y1="7" x2="22" y2="7"></line>
+          </svg>
+        </span>
+        <span class="nav-label">Zing Clips</span>
+        <span class="nav-badge accent">Hot</span>
+      </button>
+
+      <button class="nav-item" [class.active]="isActive('friends')" (click)="goFriend()">
+  <span class="nav-icon">
+    <!-- Friends icon placeholder; replace with appropriate SVG -->
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-3-3.87M9 21v-2a4 4 0 013-3.87M12 12a4 4 0 100-8 4 4 0 000 8z"/></svg>
+  </span>
+  Friends
+</button>
+
+      <button class="nav-item" [class.active]="isActive('chat')" (click)="navigate('chat')">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z" />
+          </svg>
+        </span>
+        Chat
+      </button>
+
+      <button class="nav-item" [class.active]="isActive('profile')" (click)="navigate('profile')">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+          </svg>
+        </span>
+        Profile
+      </button>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content">
+    <router-outlet></router-outlet>
+  </div>
+
+  <!-- BOTTOM NAV (Mobile Only) -->
+  <nav class="bottom-nav">
+    <button class="nav-item" [class.active]="isActive('home')" (click)="navigate('home')">
+      <span class="nav-icon">
+        <svg viewBox="0 0 24 24">
+          <path d="M3 12l9-9 9 9v9a2 2 0 01-2 2h-4v-6H9v6H5a2 2 0 01-2-2v-9z" />
+        </svg>
+      </span>
+      Home
+    </button>
+    <button class="nav-item" [class.active]="isActive('clips')" (click)="navigate('clips')">
+      <span class="nav-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="2" width="20" height="20" rx="2" ry="2"></rect>
+          <line x1="7" y1="2" x2="7" y2="22"></line>
+          <line x1="17" y1="2" x2="17" y2="22"></line>
+          <line x1="2" y1="12" x2="22" y2="12"></line>
+        </svg>
+      </span>
+      Clips
+    </button>
+      <!-- Smart Match navigation removed; use Friends navigation here -->
+    <button class="nav-item" [class.active]="isActive('chat')" (click)="navigate('chat')">
+      <span class="nav-icon">
+        <svg viewBox="0 0 24 24">
+          <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z" />
+        </svg>
+      </span>
+      Chat
+    </button>
+    <button class="nav-item" [class.active]="isActive('profile')" (click)="navigate('profile')">
+      <span class="nav-icon">
+        <svg viewBox="0 0 24 24">
+          <path
+            d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+        </svg>
+      </span>
+      Profile
+    </button>
+  </nav>
+</div>

@@ -1,0 +1,79 @@
+<div class="connections-container">
+  <h1 class="page-title">All Connections</h1>
+  <p class="subtitle">Manage your connections and stay in touch with friends and colleagues.</p>
+  
+  <!-- <div class="search-wrapper">
+    <mat-icon class="search-icon">search</mat-icon>
+    <input
+      type="text"
+      [(ngModel)]="searchTerm"
+      (input)="filterFriends()"
+      placeholder="Search connections…"
+      class="search-input"
+    >
+  </div> -->
+  
+  <div *ngIf="loading" class="loading">
+    <mat-spinner diameter="50"></mat-spinner>
+  </div>
+  
+  <div *ngIf="!loading && filteredFriends.length === 0" class="empty-state">
+    <p>No connections found.</p>
+  </div>
+  
+  <div *ngIf="!loading && filteredFriends.length > 0" class="connections-grid">
+    <div *ngFor="let friend of paginatedFriends" class="connection-card">
+      <div class="profile-avatar" (click)="viewProfile(friend)">
+        <img
+          [src]="getFriendProfilePic(friend)"
+          [alt]="getFriendName(friend)"
+          class="avatar-image"
+        />
+      </div>
+      
+      <h3 class="connection-name" (click)="viewProfile(friend)">
+        {{ getFriendName(friend) }}
+      </h3>
+      
+      <p class="connection-handle">{{ getFriendHandle(friend) }}</p>
+      
+      <div class="action-buttons">
+        <button (click)="messageUser(friend)" class="message-btn">
+          Message
+        </button>
+        <button (click)="unfriend(friend)" class="unfriend-btn" mat-icon-button>
+          <mat-icon>person_remove</mat-icon>
+        </button>
+      </div>
+    </div>
+  </div>
+  
+  <div *ngIf="!loading && totalPages > 1" class="pagination">
+    <button
+      class="pagination-nav"
+      (click)="goToPage(currentPage - 1)"
+      [disabled]="currentPage === 1"
+    >
+      <mat-icon>chevron_left</mat-icon>
+    </button>
+    
+    <button
+      *ngFor="let page of getPages()"
+      [class.active]="page === currentPage"
+      [class.dots]="page === '...'"
+      (click)="goToPage(page)"
+      [disabled]="page === '...'"
+      class="pagination-btn"
+    >
+      {{ page }}
+    </button>
+    
+    <button
+      class="pagination-nav"
+      (click)="goToPage(currentPage + 1)"
+      [disabled]="currentPage === totalPages"
+    >
+      <mat-icon>chevron_right</mat-icon>
+    </button>
+  </div>
+</div>

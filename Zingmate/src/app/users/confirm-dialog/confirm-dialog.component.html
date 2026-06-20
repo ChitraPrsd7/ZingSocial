@@ -1,0 +1,25 @@
+<!-- src/app/user/confirm-dialog/confirm-dialog.component.html -->
+<div class="confirm-dialog">
+  <h2 mat-dialog-title class="dialog-title">
+    <mat-icon [class.danger]="data.isDanger">
+      {{ data.isDanger ? 'warning' : 'help_outline' }}
+    </mat-icon>
+    {{ data.title }}
+  </h2>
+  
+  <mat-dialog-content class="dialog-content">
+    <p>{{ data.message }}</p>
+  </mat-dialog-content>
+  
+  <mat-dialog-actions align="end" class="dialog-actions">
+    <button mat-button (click)="onCancel()" class="cancel-btn">
+      {{ data.cancelText }}
+    </button>
+    <button mat-raised-button 
+            [color]="data.isDanger ? 'warn' : 'primary'" 
+            (click)="onConfirm()"
+            class="confirm-btn">
+      {{ data.confirmText }}
+    </button>
+  </mat-dialog-actions>
+</div>

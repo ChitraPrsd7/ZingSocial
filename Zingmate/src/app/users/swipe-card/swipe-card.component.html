@@ -1,0 +1,54 @@
+<div class="glass-swipe-card" [@swipeAnimation]="state" (panend)="onPanEnd($event)">
+  
+  <!-- Swipe Overlays -->
+  <div class="swipe-overlay pass-overlay" *ngIf="state === 'left'">PASS</div>
+  <div class="swipe-overlay like-overlay" *ngIf="state === 'right'">INTERESTED</div>
+
+  <!-- Profile Gradient Header / Avatar -->
+  <div class="card-avatar-wrapper" [style.background]="user.gradient || 'linear-gradient(135deg, var(--color-primary), var(--color-accent))'">
+    <div class="avatar-initials" *ngIf="!user.photo">{{ getInitials(user.name) }}</div>
+    <img *ngIf="user.photo" [src]="user.photo" alt="Profile Photo" class="profile-img" />
+    <div class="role-badge">{{ user.role || 'Member' }}</div>
+    
+    <!-- Compatibility Indicator overlay -->
+    <div class="compat-indicator-badge">📈 {{ user.compatibility }}% Match</div>
+  </div>
+  
+  <!-- Card Content Details -->
+  <div class="card-info">
+    <div class="name-age">
+      <h3>{{ user.name }}</h3>
+      <span class="age-badge">{{ user.age }}</span>
+    </div>
+    
+    <div class="location-row">
+      <span class="loc-pin">📍</span> {{ user.location || 'Kathmandu' }}
+    </div>
+
+    <p class="bio-text">"{{ user.bio }}"</p>
+
+    <!-- Goal Section -->
+    <div class="goal-box">
+      <span class="goal-label">Goal Target</span>
+      <p class="goal-text">{{ user.goal }}</p>
+    </div>
+
+    <!-- Shared Interests Section -->
+    <div class="interests-section">
+      <span class="section-label">Shared Interests</span>
+      <div class="interests-chips">
+        <span class="interest-chip" *ngFor="let interest of user.interests">{{ interest }}</span>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Action Buttons (Standard Click triggers matching swipe triggers) -->
+  <div class="card-actions">
+    <button class="action-btn dislike-btn" (click)="dislikeUser()" title="Pass (Closed Fist)">
+      <span class="btn-icon">❌</span>
+    </button>
+    <button class="action-btn like-btn" (click)="likeUser()" title="Connect (Thumbs Up)">
+      <span class="btn-icon">❤️</span>
+    </button>
+  </div>
+</div>

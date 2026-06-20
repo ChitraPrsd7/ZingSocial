@@ -1,0 +1,207 @@
+/* ===================== DASHBOARD CONTAINER ===================== */
+.dashboard-container {
+  display: flex;
+  min-height: 100vh;
+  background-color: #F9FAFB;
+}
+
+/* ===================== LEFT SIDEBAR NAVIGATION ===================== */
+.left-nav {
+  width: 280px;
+  background-color: #FFFFFF;
+  border-right: 1px solid #E5E7EB;
+  padding: 1rem;
+  position: fixed;
+  left: 0;
+  top: 60px;
+  height: calc(100vh - 60px);
+  overflow-y: auto;
+  z-index: 50;
+  box-shadow: 1px 0 4px rgba(0, 0, 0, 0.03);
+}
+
+.left-nav::-webkit-scrollbar {
+  width: 6px;
+}
+
+.left-nav::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.left-nav::-webkit-scrollbar-thumb {
+  background: #D1D5DB;
+  border-radius: 3px;
+}
+
+.left-nav::-webkit-scrollbar-thumb:hover {
+  background: #9CA3AF;
+}
+
+.nav-section {
+  margin-bottom: 1.5rem;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: none;
+  border: none;
+  color: #374151;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  width: 100%;
+  padding: 0.875rem 1rem;
+  border-radius: 12px;
+  transition: all 0.2s ease;
+  text-align: left;
+  margin-bottom: 0.25rem;
+}
+
+.nav-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.15rem 0.4rem;
+  border-radius: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.nav-badge.success {
+  background: rgba(16, 185, 129, 0.15);
+  color: var(--color-success);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.nav-badge.accent {
+  background: rgba(139, 92, 246, 0.15);
+  color: var(--color-accent);
+  border: 1px solid rgba(139, 92, 246, 0.3);
+}
+
+.nav-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.nav-icon svg {
+  width: 24px;
+  height: 24px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+}
+
+.nav-item:hover {
+  background-color: #F3F4F6;
+  color: #6366F1;
+  transform: translateX(4px);
+}
+
+.nav-item.active {
+  background-color: #EEF2FF;
+  color: #6366F1;
+  font-weight: 600;
+}
+
+.nav-item.active .nav-icon svg {
+  stroke-width: 2.5;
+  fill: currentColor;
+  fill-opacity: 0.15;
+}
+
+/* ===================== MAIN CONTENT AREA ===================== */
+.main-content {
+  flex: 1;
+  margin-left: 280px;
+  overflow-y: auto;
+  padding: 0;
+  background-color: #F9FAFB;
+  min-height: 100vh;
+}
+
+/* ===================== BOTTOM NAV ===================== */
+.bottom-nav {
+  display: none;
+}
+
+/* ===================== RESPONSIVE DESIGN ===================== */
+
+/* Tablet */
+@media (max-width: 1024px) {
+  .left-nav {
+    width: 240px;
+  }
+
+  .main-content {
+    margin-left: 240px;
+  }
+
+  .nav-item {
+    padding: 0.75rem 0.875rem;
+    font-size: 0.938rem;
+  }
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+  .left-nav {
+    display: none;
+  }
+
+  .main-content {
+    margin-left: 0;
+  }
+
+  /* Show bottom nav on mobile */
+  .bottom-nav {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    background-color: #FFFFFF;
+    border-top: 1px solid #E5E7EB;
+    padding: 0.5rem 0;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.08);
+  }
+
+  .bottom-nav .nav-item {
+    flex-direction: column;
+    flex: 1;
+    padding: 0.625rem 0;
+    font-size: 0.75rem;
+    border-radius: 0;
+    margin-bottom: 0;
+    gap: 0.25rem;
+    font-weight: 600;
+  }
+
+  .bottom-nav .nav-icon {
+    width: 24px;
+    height: 24px;
+  }
+
+  .bottom-nav .nav-item:hover {
+    transform: none;
+    background-color: transparent;
+  }
+
+  .bottom-nav .nav-item.active {
+    background-color: transparent;
+    color: #6366F1;
+  }
+
+  .bottom-nav .nav-item.active .nav-icon svg {
+    fill: currentColor;
+    fill-opacity: 0.2;
+  }
+}

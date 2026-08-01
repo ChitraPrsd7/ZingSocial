@@ -1,26 +1,43 @@
-<div class="gesture-control-container" [class.panel-expanded]="isExpanded">
-  <!-- Trigger Toggle Button -->
+<div class="gesture-control-container" [class.panel-expanded]="isExpanded" [class.is-hidden]="isHidden">
+
+  <!-- Floating Compact Trigger Button -->
   <button 
     id="gesture-trigger-btn"
     class="trigger-btn" 
+    *ngIf="!isHidden"
     (click)="togglePanel()" 
-    matTooltip="Gesture Control Assistant"
+    title="Gesture AI Assistant"
   >
     <span class="pulse-ring" *ngIf="isEnabled"></span>
     <i class="fas" [class.fa-hand-paper]="!isEnabled" [class.fa-video]="isEnabled"></i>
   </button>
 
+  <!-- Floating Unhide Mini-Button (When Hidden) -->
+  <button 
+    class="unhide-pill-btn" 
+    *ngIf="isHidden" 
+    (click)="toggleHide()" 
+    title="Show Gesture Assistant"
+  >
+    <span>✋</span>
+  </button>
+
   <!-- Expanded Dashboard Panel -->
-  <div class="gesture-dashboard" *ngIf="isExpanded">
+  <div class="gesture-dashboard" *ngIf="isExpanded && !isHidden">
     <div class="dashboard-header">
       <h3><i class="fas fa-magic"></i> ZingMate Gesture AI</h3>
-      <button 
-        id="gesture-close-btn"
-        class="close-btn" 
-        (click)="togglePanel()"
-      >
-        <i class="fas fa-times"></i>
-      </button>
+      <div class="header-action-group">
+        <button class="header-icon-btn" (click)="toggleHide()" title="Hide Floating Icon">
+          <i class="fas fa-eye-slash"></i>
+        </button>
+        <button 
+          id="gesture-close-btn"
+          class="close-btn" 
+          (click)="togglePanel()"
+        >
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
     </div>
 
     <!-- Active Camera Preview Section -->

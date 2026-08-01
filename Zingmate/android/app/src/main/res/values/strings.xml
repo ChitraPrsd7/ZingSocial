@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">ZingMate</string>
+    <string name="title_activity_main">ZingMate</string>
+    <string name="package_name">com.zingmate.app</string>
+    <string name="custom_url_scheme">com.zingmate.app</string>
+</resources>

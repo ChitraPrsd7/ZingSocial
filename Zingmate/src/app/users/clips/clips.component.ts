@@ -4,6 +4,7 @@ import {
 } from '@angular/core';
 import { ClipsService, Clip, ClipComment } from './clips.service';
 import { UserService } from '../user.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-clips',
@@ -15,30 +16,36 @@ export class ClipsComponent implements OnInit, AfterViewInit, OnDestroy {
 
   @ViewChildren('videoPlayer') videoPlayers!: QueryList<ElementRef<HTMLVideoElement>>;
 
-  // ─── Feed state ─────────────────────────────────────────────────────────────
+  // ─── Feed State ─────────────────────────────────────────────────────────────
   clips: Clip[] = [];
   currentClipIndex = 0;
   isMuted = true;
+  isPlaying = true;
   isLoading = false;
   isLoadingMore = false;
   loadError: string | null = null;
 
-  // ─── Pagination ─────────────────────────────────────────────────────────────
+  // ─── Video Timeline State ──────────────────────────────────────────────────
+  videoProgress = 0;
+  currentTimeFormatted = '0:00';
+  durationFormatted = '0:00';
+
+  // ─── Navigation & Category ──────────────────────────────────────────────────
   currentPage = 0;
   isLastPage = false;
   selectedCategory = '';
 
-  // ─── UI state ───────────────────────────────────────────────────────────────
+  // ─── UI Drawers / Modals ───────────────────────────────────────────────────
   showCommentsDrawer = false;
   showUploadModal = false;
 
-  // ─── Comments ───────────────────────────────────────────────────────────────
+  // ─── Comments State ────────────────────────────────────────────────────────
   activeComments: ClipComment[] = [];
   newCommentText = '';
   isLoadingComments = false;
   isSubmittingComment = false;
 
-  // ─── Upload form ────────────────────────────────────────────────────────────
+  // ─── Upload Form State ────────────────────────────────────────────────────
   uploadCaption = '';
   uploadHashtags = '';
   uploadCategory = 'Lifestyle';
@@ -58,7 +65,8 @@ export class ClipsComponent implements OnInit, AfterViewInit, OnDestroy {
   constructor(
     private elRef: ElementRef,
     private clipsService: ClipsService,
-    public userService: UserService
+    public userService: UserService,
+    private router: Router
   ) {}
 
   ngOnInit() {
@@ -73,13 +81,18 @@ export class ClipsComponent implements OnInit, AfterViewInit, OnDestroy {
     if (this.observer) this.observer.disconnect();
   }
 
-  // ─── Feed loading ─────────────────────────────────────────────────────────
+  // ─── Current Clip Helper ──────────────────────────────────────────────────
+  get currentClip(): Clip | null {
+    return this.clips[this.currentClipIndex] || null;
+  }
 
+  // ─── Feed Loading ─────────────────────────────────────────────────────────
   loadFeed(reset = false) {
     if (reset) {
       this.clips = [];
       this.currentPage = 0;
       this.isLastPage = false;
+      this.currentClipIndex = 0;
     }
 
     this.isLoading = this.clips.length === 0;
@@ -92,7 +105,7 @@ export class ClipsComponent implements OnInit, AfterViewInit, OnDestroy {
         this.isLastPage = feed.last;
         this.isLoading = false;
         this.isLoadingMore = false;
-        // Re-setup observer after DOM updates
+        
         setTimeout(() => this.setupIntersectionObserver(), 100);
       },
       error: (err) => {
@@ -115,8 +128,7 @@ export class ClipsComponent implements OnInit, AfterViewInit, OnDestroy {
     this.loadFeed(true);
   }
 
-  // ─── Intersection Observer (autoplay) ─────────────────────────────────────
-
+  // ─── Intersection Observer (Autoplay & Track Current Clip) ─────────────────
   private setupIntersectionObserver() {
     if (this.observer) this.observer.disconnect();
 
@@ -125,7 +137,11 @@ export class ClipsComponent implements OnInit, AfterViewInit, OnDestroy {
         entries.forEach((entry) => {
           const video = entry.target as HTMLVideoElement;
           if (entry.isIntersecting) {
-            video.play().catch(() => {});
+            video.play().then(() => {
+              this.isPlaying = true;
+            }).catch(() => {
+              this.isPlaying = false;
+            });
             this.updateCurrentIndexFromElement(video);
           } else {
             video.pause();
@@ -148,10 +164,12 @@ export class ClipsComponent implements OnInit, AfterViewInit, OnDestroy {
     const slideId = video.getAttribute('data-id');
     if (slideId) {
       const idx = this.clips.findIndex(c => c.id === slideId);
-      if (idx !== -1) {
+      if (idx !== -1 && idx !== this.currentClipIndex) {
         this.currentClipIndex = idx;
+        if (this.showCommentsDrawer) {
+          this.fetchCommentsForClip(this.clips[idx].id);
+        }
 
-        // Trigger infinite scroll when approaching end
         if (idx >= this.clips.length - 3) {
           this.loadMoreClips();
         }
@@ -159,19 +177,69 @@ export class ClipsComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  // ─── Gesture action receivers ─────────────────────────────────────────────
+  selectClip(index: number) {
+    if (index >= 0 && index < this.clips.length) {
+      this.currentClipIndex = index;
+      this.scrollToClipIndex(index);
+    }
+  }
 
+  // ─── Media Controls ───────────────────────────────────────────────────────
+  togglePlayPause() {
+    const currentVideoRef = this.videoPlayers.toArray()[this.currentClipIndex];
+    if (currentVideoRef) {
+      const video = currentVideoRef.nativeElement;
+      if (video.paused) {
+        video.play().then(() => this.isPlaying = true).catch(() => {});
+      } else {
+        video.pause();
+        this.isPlaying = false;
+      }
+    }
+  }
+
+  toggleMute() {
+    this.isMuted = !this.isMuted;
+    this.videoPlayers?.forEach((ref) => {
+      ref.nativeElement.muted = this.isMuted;
+    });
+  }
+
+  onTimeUpdate(event: Event) {
+    const video = event.target as HTMLVideoElement;
+    if (video && video.duration) {
+      this.videoProgress = (video.currentTime / video.duration) * 100;
+      this.currentTimeFormatted = this.formatTime(video.currentTime);
+      this.durationFormatted = this.formatTime(video.duration);
+    }
+  }
+
+  seekVideo(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const value = parseFloat(input.value);
+    const currentVideoRef = this.videoPlayers.toArray()[this.currentClipIndex];
+    if (currentVideoRef && currentVideoRef.nativeElement.duration) {
+      const duration = currentVideoRef.nativeElement.duration;
+      currentVideoRef.nativeElement.currentTime = (value / 100) * duration;
+    }
+  }
+
+  private formatTime(seconds: number): string {
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+  }
+
+  // ─── Gesture Action Receivers ─────────────────────────────────────────────
   nextVideo() {
     if (this.currentClipIndex < this.clips.length - 1) {
-      this.currentClipIndex++;
-      this.scrollToClipIndex(this.currentClipIndex);
+      this.selectClip(this.currentClipIndex + 1);
     }
   }
 
   prevVideo() {
     if (this.currentClipIndex > 0) {
-      this.currentClipIndex--;
-      this.scrollToClipIndex(this.currentClipIndex);
+      this.selectClip(this.currentClipIndex - 1);
     }
   }
 
@@ -182,13 +250,11 @@ export class ClipsComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  // ─── Like ─────────────────────────────────────────────────────────────────
-
+  // ─── Social Actions ───────────────────────────────────────────────────────
   toggleLike() {
-    const clip = this.clips[this.currentClipIndex];
+    const clip = this.currentClip;
     if (!clip) return;
 
-    // Optimistic update
     clip.isLiked = !clip.isLiked;
     clip.likes += clip.isLiked ? 1 : -1;
 
@@ -197,20 +263,16 @@ export class ClipsComponent implements OnInit, AfterViewInit, OnDestroy {
         this.clips[this.currentClipIndex] = updated;
       },
       error: () => {
-        // Revert on failure
         clip.isLiked = !clip.isLiked;
         clip.likes += clip.isLiked ? 1 : -1;
       }
     });
   }
 
-  // ─── Save ─────────────────────────────────────────────────────────────────
-
   toggleSave() {
-    const clip = this.clips[this.currentClipIndex];
+    const clip = this.currentClip;
     if (!clip) return;
 
-    // Optimistic update
     clip.isSaved = !clip.isSaved;
     clip.saves += clip.isSaved ? 1 : -1;
 
@@ -219,26 +281,14 @@ export class ClipsComponent implements OnInit, AfterViewInit, OnDestroy {
         this.clips[this.currentClipIndex] = updated;
       },
       error: () => {
-        // Revert on failure
         clip.isSaved = !clip.isSaved;
         clip.saves += clip.isSaved ? 1 : -1;
       }
     });
   }
 
-  // ─── Mute ─────────────────────────────────────────────────────────────────
-
-  toggleMute() {
-    this.isMuted = !this.isMuted;
-    this.videoPlayers.forEach((ref) => {
-      ref.nativeElement.muted = this.isMuted;
-    });
-  }
-
-  // ─── Share ────────────────────────────────────────────────────────────────
-
   shareClip() {
-    const clip = this.clips[this.currentClipIndex];
+    const clip = this.currentClip;
     if (!clip) return;
     if (navigator.share) {
       navigator.share({
@@ -251,22 +301,25 @@ export class ClipsComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  // ─── Comments ─────────────────────────────────────────────────────────────
-
-  toggleComments() {
-    if (this.showCommentsDrawer) {
-      this.showCommentsDrawer = false;
-      this.activeComments = [];
-      return;
+  connectWithCreator(creatorId?: string) {
+    if (creatorId) {
+      this.router.navigate(['/user/chat'], { queryParams: { with: creatorId } });
+    } else {
+      this.router.navigate(['/user/chat']);
     }
+  }
 
-    const clip = this.clips[this.currentClipIndex];
-    if (!clip) return;
+  // ─── Comments Drawer ──────────────────────────────────────────────────────
+  toggleComments() {
+    this.showCommentsDrawer = !this.showCommentsDrawer;
+    if (this.showCommentsDrawer && this.currentClip) {
+      this.fetchCommentsForClip(this.currentClip.id);
+    }
+  }
 
-    this.showCommentsDrawer = true;
+  fetchCommentsForClip(clipId: string) {
     this.isLoadingComments = true;
-
-    this.clipsService.getComments(clip.id).subscribe({
+    this.clipsService.getComments(clipId).subscribe({
       next: (comments) => {
         this.activeComments = comments;
         this.isLoadingComments = false;
@@ -279,11 +332,9 @@ export class ClipsComponent implements OnInit, AfterViewInit, OnDestroy {
 
   submitComment() {
     const text = this.newCommentText.trim();
-    if (!text) return;
+    if (!text || !this.currentClip) return;
 
-    const clip = this.clips[this.currentClipIndex];
-    if (!clip) return;
-
+    const clip = this.currentClip;
     this.isSubmittingComment = true;
 
     this.clipsService.addComment(clip.id, text).subscribe({
@@ -300,7 +351,6 @@ export class ClipsComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   // ─── Upload Modal ─────────────────────────────────────────────────────────
-
   openUpload() {
     this.showUploadModal = true;
   }
@@ -363,8 +413,7 @@ export class ClipsComponent implements OnInit, AfterViewInit, OnDestroy {
         this.isUploading = false;
         this.closeUpload();
         setTimeout(() => {
-          this.currentClipIndex = 0;
-          this.scrollToClipIndex(0);
+          this.selectClip(0);
         }, 100);
       },
       error: (err) => {
@@ -386,8 +435,8 @@ export class ClipsComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   // ─── Helpers ──────────────────────────────────────────────────────────────
-
   formatCount(n: number): string {
+    if (!n) return '0';
     if (n >= 1_000_000) return (n / 1_000_000).toFixed(1) + 'M';
     if (n >= 1_000) return (n / 1_000).toFixed(1) + 'K';
     return n.toString();

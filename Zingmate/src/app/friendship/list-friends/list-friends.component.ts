@@ -439,6 +439,10 @@ export class ListFriendsComponent implements OnInit, OnDestroy {
     console.error('Error:', error);
   }
 
+  navigateToChat(userId: string): void {
+    this.router.navigate(['/user/chat'], { queryParams: { with: userId } });
+  }
+
   navigateToProfile(userId: string): void {
     this.router.navigate(['friends/profile', userId]);
   }

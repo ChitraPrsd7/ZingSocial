@@ -27,7 +27,7 @@ export class GestureActionService implements OnDestroy {
     private prefService: GesturePreferencesService,
     private router: Router,
     private snackBar: MatSnackBar
-  ) {}
+  ) { }
 
   /**
    * Start listening for confirmed gestures and executing actions.

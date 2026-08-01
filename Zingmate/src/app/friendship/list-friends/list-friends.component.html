@@ -17,6 +17,41 @@
       {{ errorMessage }}
     </div>
 
+    <!-- My Friends Card -->
+    <section *ngIf="friends.length > 0" class="card my-friends-card">
+      <h2 class="card-title">
+        🤝 My Friends
+        <span class="subtitle">{{ friends.length }} {{ friends.length === 1 ? 'friend' : 'friends' }}</span>
+      </h2>
+      <div class="list">
+        <div *ngFor="let friend of friends; let last = last" class="item" [class.last]="last">
+          <div class="profile-pic-container">
+            <img [src]="(friend.senderId === currentUserId ? friend.receiverProfilePicture : friend.senderProfilePicture) || '/assets/default-avatar.png'" 
+                 [alt]="friend.senderId === currentUserId ? friend.receiverDisplayName : friend.senderDisplayName" 
+                 class="profile-pic"
+                 (click)="navigateToProfile(friend.senderId === currentUserId ? friend.receiverId : friend.senderId)">
+            <span *ngIf="isUserOnline(friend)" class="online-indicator"></span>
+          </div>
+
+          <div class="user-info">
+            <span class="user-name" (click)="navigateToProfile(friend.senderId === currentUserId ? friend.receiverId : friend.senderId)">
+              {{ friend.senderId === currentUserId ? friend.receiverDisplayName : friend.senderDisplayName }}
+            </span>
+            <div class="user-metadata">
+              <span class="user-handle">@{{ friend.senderId === currentUserId ? friend.receiverUserHandle : friend.senderUserHandle }}</span>
+              <span *ngIf="isUserOnline(friend)" class="online-status">• <span class="status-dot"></span> Online</span>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn accept" (click)="navigateToChat(friend.senderId === currentUserId ? friend.receiverId : friend.senderId)">
+              💬 Chat
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Friend Requests Card -->
     <section *ngIf="incomingRequests.length > 0 || loading" class="card">
       <h2 class="card-title">

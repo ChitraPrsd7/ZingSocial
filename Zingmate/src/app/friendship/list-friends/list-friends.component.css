@@ -230,10 +230,22 @@
   margin-bottom: 0;
 }
 
+.user-handle {
+  font-size: 13px;
+  color: #6b7280;
+  font-weight: 500;
+}
+
 /* Responsive */
 @media (max-width: 768px) {
+  .sidebar, .friends-sidebar, .sidebar-drawer {
+    display: none !important;
+  }
+
   .main-content {
     padding: 12px;
+    margin-left: 0;
+    width: 100%;
   }
   
   .item {

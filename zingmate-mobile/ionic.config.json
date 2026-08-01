@@ -1,0 +1,7 @@
+{
+  "name": "zingmate-mobile",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular"
+}

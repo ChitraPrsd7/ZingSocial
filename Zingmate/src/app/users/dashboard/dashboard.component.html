@@ -72,6 +72,7 @@
       </span>
       Home
     </button>
+
     <button class="nav-item" [class.active]="isActive('clips')" (click)="navigate('clips')">
       <span class="nav-icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -83,7 +84,16 @@
       </span>
       Clips
     </button>
-      <!-- Smart Match navigation removed; use Friends navigation here -->
+
+    <button class="nav-item" [class.active]="isActive('friends')" (click)="goFriend()">
+      <span class="nav-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 00-3-3.87M9 21v-2a4 4 0 013-3.87M12 12a4 4 0 100-8 4 4 0 000 8z"/>
+        </svg>
+      </span>
+      Friends
+    </button>
+
     <button class="nav-item" [class.active]="isActive('chat')" (click)="navigate('chat')">
       <span class="nav-icon">
         <svg viewBox="0 0 24 24">
@@ -92,11 +102,11 @@
       </span>
       Chat
     </button>
+
     <button class="nav-item" [class.active]="isActive('profile')" (click)="navigate('profile')">
       <span class="nav-icon">
         <svg viewBox="0 0 24 24">
-          <path
-            d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+          <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
         </svg>
       </span>
       Profile

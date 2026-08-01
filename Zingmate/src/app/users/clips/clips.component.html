@@ -1,4 +1,4 @@
-<div class="clips-workspace-container">
+<div class="zing-clips-workspace">
 
   <!-- GESTURE AI HIDDEN BINDINGS -->
   <button style="display:none;" data-action="clip-next" (click)="nextVideo()"></button>
@@ -6,167 +6,243 @@
   <button style="display:none;" data-action="clip-like" (click)="toggleLike()"></button>
   <button style="display:none;" data-action="clip-comments" (click)="toggleComments()"></button>
 
-  <!-- Top Header -->
-  <div class="clips-top-header">
-    <div class="clips-brand">Zing <span>Clips</span></div>
-    <div class="header-controls">
-      <!-- Category Filter Chips -->
-      <div class="category-filter-bar">
-        <button class="cat-chip" [class.active]="selectedCategory === ''" (click)="filterByCategory('')">All</button>
-        <button class="cat-chip" *ngFor="let cat of categories"
-          [class.active]="selectedCategory === cat"
-          (click)="filterByCategory(cat)">{{ cat }}</button>
-      </div>
-      <button class="creator-upload-btn" (click)="openUpload()" title="Create Clip">
-        ➕ Create Clip
-      </button>
+  <!-- TOP HEADER WITH BRAND & CATEGORIES -->
+  <header class="clips-top-header">
+    <div class="clips-brand">
+      <span class="brand-spark">⚡</span>
+      <span class="brand-text">Zing <span class="highlight">Clips</span></span>
     </div>
-  </div>
 
-  <!-- Loading State -->
-  <div class="clips-loading-state" *ngIf="isLoading">
+    <!-- Category Filter Bar -->
+    <nav class="category-filter-bar">
+      <button 
+        class="cat-chip" 
+        [class.active]="selectedCategory === ''" 
+        (click)="filterByCategory('')">
+        All Clips
+      </button>
+      <button 
+        class="cat-chip" 
+        *ngFor="let cat of categories"
+        [class.active]="selectedCategory === cat"
+        (click)="filterByCategory(cat)">
+        {{ cat }}
+      </button>
+    </nav>
+
+    <button class="create-clip-btn" (click)="openUpload()">
+      <span>➕ Create Clip</span>
+    </button>
+  </header>
+
+  <!-- LOADING STATE -->
+  <div class="clips-state-box" *ngIf="isLoading">
     <div class="loading-spinner"></div>
-    <p>Loading Clips...</p>
+    <p>Loading Zing Clips...</p>
   </div>
 
-  <!-- Error State -->
-  <div class="clips-error-state" *ngIf="loadError && !isLoading && clips.length === 0">
-    <p>⚠️ {{ loadError }}</p>
+  <!-- ERROR STATE -->
+  <div class="clips-state-box" *ngIf="loadError && !isLoading && clips.length === 0">
+    <p class="error-msg">⚠️ {{ loadError }}</p>
     <button class="retry-btn" (click)="loadFeed(true)">Retry</button>
   </div>
 
-  <!-- Empty State -->
-  <div class="clips-empty-state" *ngIf="!isLoading && !loadError && clips.length === 0">
-    <p>🎬 No clips yet. Be the first to upload!</p>
-    <button class="creator-upload-btn" (click)="openUpload()">Upload Clip</button>
+  <!-- EMPTY STATE -->
+  <div class="clips-state-box" *ngIf="!isLoading && !loadError && clips.length === 0">
+    <div class="empty-icon">🎬</div>
+    <h3>No clips found in this category</h3>
+    <button class="create-clip-btn" (click)="openUpload()">Upload First Clip</button>
   </div>
 
-  <!-- Snapping Vertical Videos Scroller -->
-  <div class="clips-scroller" *ngIf="clips.length > 0">
+  <!-- MAIN CENTERED CLIPS STAGE -->
+  <main class="clips-feed-stage" *ngIf="clips.length > 0">
+    <div class="clips-scroller">
 
-    <div class="clip-slide" *ngFor="let clip of clips; let i = index; trackBy: trackByClipId">
+      <div 
+        class="clip-slide" 
+        *ngFor="let clip of clips; let i = index; trackBy: trackByClipId"
+        [class.active-slide]="i === currentClipIndex">
 
-      <!-- Centered Vertical Video Card -->
-      <div class="video-wrapper">
-        <video
-          #videoPlayer
-          [src]="clip.videoUrl"
-          [loop]="true"
-          [muted]="isMuted"
-          [attr.data-id]="clip.id"
-          playsinline
-          class="video-element"
-          (click)="toggleMute()"
-        ></video>
-        <!-- Dark Vignette Overlay -->
-        <div class="video-overlay-vignette" (click)="toggleMute()"></div>
-        <!-- Views badge -->
-        <div class="views-badge">👁 {{ formatCount(clip.views) }}</div>
+        <!-- Center Focused Video Card -->
+        <div class="video-card-container">
+          
+          <video
+            #videoPlayer
+            [src]="clip.videoUrl"
+            [loop]="true"
+            [muted]="isMuted"
+            [attr.data-id]="clip.id"
+            playsinline
+            class="video-element"
+            (click)="togglePlayPause()"
+            (timeupdate)="onTimeUpdate($event)">
+          </video>
 
-        <!-- Left Bottom Info Overlay inside the video card -->
-        <div class="info-deck">
-          <div class="creator-info-row">
-            <img
-              class="creator-avatar"
-              [src]="clip.creatorProfilePicture || 'assets/default-avatar.png'"
-              [alt]="clip.creatorDisplayName"
-              onerror="this.src='assets/default-avatar.png'"
-            />
-            <div class="creator-meta-col">
-              <span class="creator-name">{{ clip.creatorDisplayName }}</span>
-              <span class="creator-handle">@{{ clip.creatorHandle }}</span>
+          <!-- Subtle Vignette Gradient -->
+          <div class="video-vignette-overlay" (click)="togglePlayPause()"></div>
+
+          <!-- Play/Pause Center Pulse -->
+          <div class="play-state-badge" *ngIf="!isPlaying && i === currentClipIndex" (click)="togglePlayPause()">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          </div>
+
+          <!-- Top Status Badges -->
+          <div class="card-top-bar">
+            <div class="badge views-badge">
+              👁️ {{ formatCount(clip.views) }}
+            </div>
+            <div class="badge category-badge">
+              {{ clip.category }}
+            </div>
+            <div class="badge audio-badge" (click)="toggleMute()">
+              {{ isMuted ? '🔇 Muted' : '🔊 Audio' }}
             </div>
           </div>
 
-          <span class="category-tag-badge">{{ clip.category }}</span>
+          <!-- Bottom Info Deck -->
+          <div class="card-info-deck">
+            
+            <!-- Creator Info Row -->
+            <div class="creator-row">
+              <img
+                class="creator-avatar"
+                [src]="clip.creatorProfilePicture || 'assets/default-avatar.png'"
+                [alt]="clip.creatorDisplayName"
+                onerror="this.src='assets/default-avatar.png'"
+              />
+              <div class="creator-meta">
+                <div class="creator-name-row">
+                  <span class="creator-name">{{ clip.creatorDisplayName }}</span>
+                  <span class="verified-check">✓</span>
+                </div>
+                <span class="creator-handle">@{{ clip.creatorHandle }} • {{ clip.ago }}</span>
+              </div>
+              <button class="connect-btn" (click)="connectWithCreator(clip.creatorId)">
+                Connect
+              </button>
+            </div>
 
-          <p class="caption-text">{{ clip.caption }}</p>
+            <!-- Caption -->
+            <p class="caption-text">{{ clip.caption }}</p>
 
-          <div class="hashtags-row">
-            <span class="hashtag" *ngFor="let tag of clip.hashtags">{{ tag }}</span>
+            <!-- Hashtags -->
+            <div class="hashtags-row">
+              <span class="hashtag-item" *ngFor="let tag of clip.hashtags">{{ tag }}</span>
+            </div>
+
+            <!-- Video Timeline Seek Bar -->
+            <div class="timeline-row" *ngIf="i === currentClipIndex">
+              <input 
+                type="range" 
+                class="timeline-slider" 
+                min="0" 
+                max="100" 
+                [value]="videoProgress" 
+                (input)="seekVideo($event)" 
+              />
+              <div class="timeline-times">
+                <span>{{ currentTimeFormatted }}</span>
+                <span>{{ durationFormatted }}</span>
+              </div>
+            </div>
+
           </div>
 
-          <div class="clip-ago">{{ clip.ago }}</div>
+          <!-- Right Side Floating Actions Column -->
+          <div class="card-actions-column">
+
+            <!-- Like -->
+            <button
+              class="action-btn like-btn"
+              [class.active]="clip.isLiked"
+              (click)="toggleLike()"
+              title="Like">
+              <div class="action-icon-bg">
+                <svg viewBox="0 0 24 24" [attr.fill]="clip.isLiked ? '#ef4444' : 'none'" stroke="currentColor" stroke-width="2">
+                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+              </div>
+              <span class="action-count">{{ formatCount(clip.likes) }}</span>
+            </button>
+
+            <!-- Comments -->
+            <button
+              class="action-btn comment-btn"
+              [class.active]="showCommentsDrawer"
+              (click)="toggleComments()"
+              title="Comments">
+              <div class="action-icon-bg">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2v10z"/>
+                </svg>
+              </div>
+              <span class="action-count">{{ formatCount(clip.commentCount) }}</span>
+            </button>
+
+            <!-- Save -->
+            <button
+              class="action-btn save-btn"
+              [class.active]="clip.isSaved"
+              (click)="toggleSave()"
+              title="Bookmark">
+              <div class="action-icon-bg">
+                <svg viewBox="0 0 24 24" [attr.fill]="clip.isSaved ? '#f59e0b' : 'none'" stroke="currentColor" stroke-width="2">
+                  <path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2v16z"/>
+                </svg>
+              </div>
+              <span class="action-count">{{ formatCount(clip.saves) }}</span>
+            </button>
+
+            <!-- Share -->
+            <button
+              class="action-btn share-btn"
+              (click)="shareClip()"
+              title="Share">
+              <div class="action-icon-bg">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8M16 6l-4-4-4 4M12 2v13"/>
+                </svg>
+              </div>
+              <span class="action-count">Share</span>
+            </button>
+
+            <!-- Sound Mute Toggle -->
+            <button
+              class="action-btn sound-btn"
+              (click)="toggleMute()"
+              [title]="isMuted ? 'Unmute' : 'Mute'">
+              <div class="action-icon-bg">
+                {{ isMuted ? '🔇' : '🔊' }}
+              </div>
+            </button>
+
+          </div>
+
         </div>
 
-        <!-- Right Side Actions Column inside the video card -->
-        <div class="controls-side-panel">
+      </div>
 
-          <!-- Like -->
-          <button
-            class="sidebar-action-btn like"
-            [class.active]="clip.isLiked"
-            (click)="toggleLike()"
-            title="Like">
-            <div class="btn-icon-bg">{{ clip.isLiked ? '❤️' : '🤍' }}</div>
-            <span class="badge-count">{{ formatCount(clip.likes) }}</span>
-          </button>
-
-          <!-- Comments -->
-          <button
-            class="sidebar-action-btn comment"
-            (click)="toggleComments()"
-            title="Comments">
-            <div class="btn-icon-bg">💬</div>
-            <span class="badge-count">{{ formatCount(clip.commentCount) }}</span>
-          </button>
-
-          <!-- Save -->
-          <button
-            class="sidebar-action-btn save"
-            [class.active]="clip.isSaved"
-            (click)="toggleSave()"
-            title="Save Clip">
-            <div class="btn-icon-bg">{{ clip.isSaved ? '⭐' : '☆' }}</div>
-            <span class="badge-count">{{ formatCount(clip.saves) }}</span>
-          </button>
-
-          <!-- Share -->
-          <button
-            class="sidebar-action-btn share"
-            (click)="shareClip()"
-            title="Share">
-            <div class="btn-icon-bg">🔗</div>
-          </button>
-
-          <!-- Mute Toggle -->
-          <button
-            class="sidebar-action-btn audio-toggle"
-            (click)="toggleMute()"
-            [title]="isMuted ? 'Unmute' : 'Mute'">
-            <div class="btn-icon-bg">{{ isMuted ? '🔇' : '🔊' }}</div>
-          </button>
-
-        </div>
+      <!-- Infinite Scroll Loader -->
+      <div class="scroll-loader-row" *ngIf="isLoadingMore">
+        <div class="loading-spinner small"></div>
       </div>
 
     </div>
+  </main>
 
-    <!-- Infinite scroll loader -->
-    <div class="load-more-row" *ngIf="isLoadingMore">
-      <div class="loading-spinner small"></div>
-    </div>
-    <div class="end-of-feed" *ngIf="isLastPage && clips.length > 0">
-      🎬 You've seen all the clips!
-    </div>
-
-  </div>
-
-  <!-- COMMENTS DRAWER PANEL -->
-  <div class="comments-drawer-panel" [class.open]="showCommentsDrawer">
+  <!-- SLIDE-OVER COMMENTS DRAWER -->
+  <div class="comments-slide-drawer" [class.open]="showCommentsDrawer">
     <div class="drawer-header">
-      <h3>Comments</h3>
-      <button class="drawer-close-btn" (click)="toggleComments()">✖</button>
+      <h3>Comments ({{ currentClip ? formatCount(currentClip.commentCount) : '0' }})</h3>
+      <button class="close-drawer-btn" (click)="toggleComments()">✖</button>
     </div>
 
-    <div class="comments-list">
-      <!-- Loading comments -->
+    <div class="comments-body">
       <div class="comments-loading" *ngIf="isLoadingComments">
         <div class="loading-spinner small"></div>
         <span>Loading comments...</span>
       </div>
 
-      <!-- Comment list -->
       <ng-container *ngIf="!isLoadingComments">
         <div class="comment-item" *ngFor="let comment of activeComments">
           <img
@@ -175,38 +251,37 @@
             [alt]="comment.authorDisplayName"
             onerror="this.src='assets/default-avatar.png'"
           />
-          <div class="comment-body">
+          <div class="comment-content">
             <div class="comment-user">
               {{ comment.authorDisplayName }}
               <span class="comment-handle">@{{ comment.authorHandle }}</span>
+              <span class="comment-time">{{ comment.ago }}</span>
             </div>
-            <div class="comment-text">{{ comment.text }}</div>
-            <div class="comment-time">{{ comment.ago }}</div>
+            <p class="comment-text">{{ comment.text }}</p>
 
             <!-- Replies -->
             <div class="reply-item" *ngFor="let reply of comment.replies">
               <img
-                class="comment-avatar small"
+                class="comment-avatar mini"
                 [src]="reply.authorProfilePicture || 'assets/default-avatar.png'"
                 [alt]="reply.authorDisplayName"
                 onerror="this.src='assets/default-avatar.png'"
               />
-              <div class="comment-body">
-                <div class="comment-user">{{ reply.authorDisplayName }}</div>
-                <div class="comment-text">{{ reply.text }}</div>
-                <div class="comment-time">{{ reply.ago }}</div>
+              <div class="comment-content">
+                <div class="comment-user">{{ reply.authorDisplayName }} <span class="comment-time">{{ reply.ago }}</span></div>
+                <p class="comment-text">{{ reply.text }}</p>
               </div>
             </div>
           </div>
         </div>
 
-        <div class="no-comments" *ngIf="activeComments.length === 0">
+        <div class="empty-comments" *ngIf="activeComments.length === 0">
           Be the first to leave a comment! 💬
         </div>
       </ng-container>
     </div>
 
-    <div class="comment-input-area">
+    <div class="comment-input-row">
       <input
         type="text"
         placeholder="Add a comment..."
@@ -214,7 +289,10 @@
         (keyup.enter)="submitComment()"
         [disabled]="isSubmittingComment"
       />
-      <button class="comment-send-btn" (click)="submitComment()" [disabled]="isSubmittingComment">
+      <button 
+        class="post-comment-btn" 
+        (click)="submitComment()" 
+        [disabled]="isSubmittingComment || !newCommentText.trim()">
         {{ isSubmittingComment ? '...' : 'Post' }}
       </button>
     </div>
@@ -228,34 +306,27 @@
         <button class="modal-close-btn" (click)="closeUpload()">✖</button>
       </div>
 
-      <form (ngSubmit)="onUploadSubmit()">
+      <form (ngSubmit)="onUploadSubmit()" class="upload-form">
+        <input id="videoFileInput" type="file" accept="video/*" style="display:none" (change)="onVideoFileSelected($event)" />
+        <input id="thumbnailFileInput" type="file" accept="image/*" style="display:none" (change)="onThumbnailFileSelected($event)" />
 
-        <!-- Hidden real file inputs -->
-        <input id="videoFileInput" type="file" accept="video/*" style="display:none"
-               (change)="onVideoFileSelected($event)" />
-        <input id="thumbnailFileInput" type="file" accept="image/*" style="display:none"
-               (change)="onThumbnailFileSelected($event)" />
-
-        <!-- Video Select -->
-        <div class="upload-form-group">
-          <label>Select Clip Video <span class="req">*</span></label>
-          <div class="file-uploader" [class.selected]="!!selectedVideoFile" (click)="triggerVideoSelect()">
-            <span class="upload-arrow">📤</span>
-            <span class="upload-filename">{{ selectedVideoName || 'Choose Video File (.mp4, .mov, .webm)' }}</span>
+        <div class="form-group">
+          <label>Clip Video File <span class="req">*</span></label>
+          <div class="uploader-box" [class.selected]="!!selectedVideoFile" (click)="triggerVideoSelect()">
+            <span class="upload-icon">📹</span>
+            <span class="upload-text">{{ selectedVideoName || 'Click to select clip video (.mp4, .mov, .webm)' }}</span>
           </div>
         </div>
 
-        <!-- Thumbnail Select -->
-        <div class="upload-form-group">
-          <label>Thumbnail Image <span class="optional">(optional)</span></label>
-          <div class="file-uploader" [class.selected]="!!selectedThumbnailFile" (click)="triggerThumbnailSelect()">
-            <span class="upload-arrow">🖼️</span>
-            <span class="upload-filename">{{ selectedThumbnailName || 'Choose Thumbnail (.png / .jpg)' }}</span>
+        <div class="form-group">
+          <label>Thumbnail Image <span class="opt">(Optional)</span></label>
+          <div class="uploader-box" [class.selected]="!!selectedThumbnailFile" (click)="triggerThumbnailSelect()">
+            <span class="upload-icon">🖼️</span>
+            <span class="upload-text">{{ selectedThumbnailName || 'Click to select custom thumbnail' }}</span>
           </div>
         </div>
 
-        <!-- Caption -->
-        <div class="upload-form-group">
+        <div class="form-group">
           <label>Caption <span class="req">*</span></label>
           <textarea
             [(ngModel)]="uploadCaption"
@@ -266,29 +337,30 @@
           ></textarea>
         </div>
 
-        <!-- Hashtags -->
-        <div class="upload-form-group">
-          <label>Hashtags <span class="optional">(space or comma separated)</span></label>
-          <input
-            type="text"
-            [(ngModel)]="uploadHashtags"
-            name="hashtags"
-            placeholder="#fun #creative #travel"
-          />
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label>Category</label>
+            <select [(ngModel)]="uploadCategory" name="category" class="select-box">
+              <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+            </select>
+          </div>
+
+          <div class="form-group flex-1">
+            <label>Hashtags</label>
+            <input
+              type="text"
+              [(ngModel)]="uploadHashtags"
+              name="hashtags"
+              placeholder="#lifestyle #fun"
+              class="input-box"
+            />
+          </div>
         </div>
 
-        <!-- Category -->
-        <div class="upload-form-group">
-          <label>Category</label>
-          <select [(ngModel)]="uploadCategory" name="category" class="category-selector">
-            <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
-          </select>
-        </div>
-
-        <div class="modal-actions">
+        <div class="modal-footer">
           <button class="cancel-btn" type="button" (click)="closeUpload()" [disabled]="isUploading">Cancel</button>
           <button class="submit-btn" type="submit" [disabled]="isUploading">
-            <span *ngIf="!isUploading">🚀 Upload Clip</span>
+            <span *ngIf="!isUploading">🚀 Publish Clip</span>
             <span *ngIf="isUploading">Uploading...</span>
           </button>
         </div>

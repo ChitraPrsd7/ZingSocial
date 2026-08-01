@@ -8,20 +8,17 @@ declare var tf: any;
 /**
  * GestureRecognitionService
  *
- * Pure classification logic. Subscribes to raw landmarks from
- * HandDetectionService and emits confirmed, stable gestures.
- *
- * Supports CNN classification (if model is available) with
- * heuristic fallback.
+ * Enforces fixed hand pose accuracy, velocity movement filtering,
+ * multi-frame stability gates (8 consecutive steady frames), and confidence 0.90.
  */
 @Injectable({
   providedIn: 'root'
 })
 export class GestureRecognitionService implements OnDestroy {
   // ─── Configuration ─────────────────────────────────────────────────────────
-  private confidenceThreshold = 0.75;
-  private cooldownMs = 500;
-  private readonly STABILITY_THRESHOLD = 3; // Consecutive identical frames required
+  private confidenceThreshold = 0.90; // High confidence required for fixed pose accuracy
+  private cooldownMs = 1000;          // 1 second debounce between actions
+  private readonly STABILITY_THRESHOLD = 8; // 8 consecutive identical steady frames required
   private readonly GESTURE_LABELS: GestureLabel[] = [
     'thumbs_up', 'closed_fist', 'point_up', 'wave'
   ];
@@ -35,6 +32,7 @@ export class GestureRecognitionService implements OnDestroy {
   private activeGesture: GestureLabel = 'none';
   private noneStabilityCount = 0;
   private subscription?: Subscription;
+  private lastWristPos: { x: number; y: number } | null = null;
 
   // Wave detection: track wrist lateral movement
   private wristHistory: { x: number; time: number }[] = [];
@@ -56,8 +54,8 @@ export class GestureRecognitionService implements OnDestroy {
    * Update recognition thresholds from user preferences.
    */
   setSettings(cooldown: number, threshold: number): void {
-    this.cooldownMs = cooldown;
-    this.confidenceThreshold = threshold;
+    this.cooldownMs = Math.max(800, cooldown);
+    this.confidenceThreshold = Math.max(0.90, threshold);
   }
 
   /**
@@ -65,7 +63,6 @@ export class GestureRecognitionService implements OnDestroy {
    * Optionally loads a TensorFlow.js CNN model for classification.
    */
   async initialize(): Promise<void> {
-    // Attempt to load TF.js and CNN model
     try {
       await this.loadScript('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js');
       this.model = await tf.loadLayersModel('/assets/gesture-cnn-model/model.json');
@@ -75,12 +72,10 @@ export class GestureRecognitionService implements OnDestroy {
       this.model = null;
     }
 
-    // Subscribe to landmarks from hand detection service
     this.subscription = this.handDetection.landmarks$.subscribe(
       landmarks => this.processLandmarks(landmarks)
     );
 
-    // Reset state when hand disappears
     this.handDetection.handPresent$.subscribe(present => {
       if (!present) {
         this.resetState();
@@ -100,6 +95,8 @@ export class GestureRecognitionService implements OnDestroy {
   // ─── Core Pipeline ─────────────────────────────────────────────────────────
 
   private async processLandmarks(landmarks: any[]): Promise<void> {
+    if (!landmarks || landmarks.length === 0) return;
+
     const handedness = this.handDetection.handedness$.value;
     const normalized = this.normalizeLandmarks(landmarks);
 
@@ -112,10 +109,22 @@ export class GestureRecognitionService implements OnDestroy {
       classification = this.classifyWithHeuristics(landmarks, handedness);
     }
 
+    // Hand Movement Velocity Check — hand MUST be steady to trigger pose
+    const wrist = landmarks[0];
+    if (this.lastWristPos) {
+      const dx = wrist.x - this.lastWristPos.x;
+      const dy = wrist.y - this.lastWristPos.y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist > 0.02) { // Moving hand -> ignore to prevent false auto-scrolling
+        classification = { label: 'none', confidence: 0 };
+      }
+    }
+    this.lastWristPos = { x: wrist.x, y: wrist.y };
+
     // Emit real-time debug info every frame
     this.currentGesture$.next(classification);
 
-    // ─── Stability check: require N consecutive identical classifications ────
+    // ─── Stability check: require STABILITY_THRESHOLD consecutive identical classifications ────
     if (classification.label !== 'none') {
       this.noneStabilityCount = 0;
       if (classification.label === this.lastClassifiedGesture) {
@@ -134,7 +143,7 @@ export class GestureRecognitionService implements OnDestroy {
       }
     }
 
-    // ─── Gate: confidence + stability + different from activeGesture (one-shot only) + cooldown ────
+    // ─── Gate: high confidence + stability + cooldown ────
     const now = Date.now();
     const isOneShot = this.ONE_SHOT_GESTURES.includes(classification.label);
     const passesOneShotGate = !isOneShot || (classification.label !== this.activeGesture);
@@ -165,14 +174,12 @@ export class GestureRecognitionService implements OnDestroy {
     const wrist = landmarks[0];
     const features: number[] = [];
 
-    // Translate to wrist origin
     const translated = landmarks.map(l => ({
       x: l.x - wrist.x,
       y: l.y - wrist.y,
       z: l.z - wrist.z
     }));
 
-    // Scale normalization — divide by max distance from wrist
     let maxDist = 0;
     for (const l of translated) {
       const dist = Math.sqrt(l.x * l.x + l.y * l.y + l.z * l.z);
@@ -184,7 +191,7 @@ export class GestureRecognitionService implements OnDestroy {
       features.push(l.x / scale, l.y / scale, l.z / scale);
     }
 
-    return features; // 63-dimensional feature vector (21 landmarks × 3)
+    return features;
   }
 
   // ─── CNN Classification ────────────────────────────────────────────────────
@@ -216,67 +223,53 @@ export class GestureRecognitionService implements OnDestroy {
   ): { label: GestureLabel; confidence: number } {
     const isRightHand = handedness === 'Right';
 
-    // Finger extension helpers
     const isFingerExtended = (tipIdx: number, pipIdx: number): boolean => {
       return landmarks[tipIdx].y < landmarks[pipIdx].y;
     };
-
-    // Thumb extension depends on hand side (mirrored camera)
-    const thumbExtended = isRightHand
-      ? landmarks[4].x < landmarks[3].x
-      : landmarks[4].x > landmarks[3].x;
 
     const indexExtended = isFingerExtended(8, 6);
     const middleExtended = isFingerExtended(12, 10);
     const ringExtended = isFingerExtended(16, 14);
     const pinkyExtended = isFingerExtended(20, 18);
 
-    // Robust curling metrics checking if tips are below MCPs
     const indexCurled = landmarks[8].y > landmarks[5].y;
     const middleCurled = landmarks[12].y > landmarks[9].y;
-    const ringCurled = landmarks[16].y > landmarks[13].y;
+    const ringCurled = landmarks[16].y > landmarks[17].y;
     const pinkyCurled = landmarks[20].y > landmarks[17].y;
     const fingersProperlyCurled = indexCurled && middleCurled && ringCurled && pinkyCurled;
 
-    // The thumb tip (4) must be higher (smaller y) than all other finger tips and knuckles
     const targetLandmarks = [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
     const isThumbHighest = targetLandmarks.every(idx => landmarks[4].y < landmarks[idx].y);
 
     // ── 1. Thumbs Up ─────────────────────────────────────────────────────────
-    // Thumb tip points upward, well above MCP of index, and is higher than all other fingers
     const thumbPointsUp =
       landmarks[4].y < landmarks[3].y &&
       landmarks[3].y < landmarks[2].y &&
       landmarks[4].y < landmarks[5].y;
 
     if (thumbPointsUp && fingersProperlyCurled && isThumbHighest) {
-      return { label: 'thumbs_up', confidence: 0.95 };
+      return { label: 'thumbs_up', confidence: 0.96 };
     }
 
-    // ── 3. Pointing directions (only index finger extended) ──────────────────
+    // ── 3. Pointing Up (fixed index finger extended) ───────────────────────
     if (indexExtended && !middleExtended && !ringExtended && !pinkyExtended) {
-      const yDiff = landmarks[5].y - landmarks[8].y;  // tip vs MCP vertical offset
-
-      // Pointing up: index tip is above index MCP and y diff is significant
-      if (yDiff > 0.04) {
-        return { label: 'point_up', confidence: 0.93 };
+      const yDiff = landmarks[5].y - landmarks[8].y;
+      if (yDiff > 0.05) { // Strict vertical offset threshold
+        return { label: 'point_up', confidence: 0.94 };
       }
     }
 
-    // ── 4. Closed Fist ───────────────────────────────────────────────────────
-    // All fingers properly curled, but thumb is NOT the highest (e.g. folded)
+    // ── 4. Closed Fist (fixed fist) ──────────────────────────────────────────
     if (!isThumbHighest && fingersProperlyCurled) {
-      return { label: 'closed_fist', confidence: 0.93 };
+      return { label: 'closed_fist', confidence: 0.95 };
     }
 
     // ── 5. Wave / Open Palm ──────────────────────────────────────────────────
-    // All four fingers extended — then check for lateral wrist oscillation
     if (indexExtended && middleExtended && ringExtended && pinkyExtended) {
       const wristX = landmarks[0].x;
       const now = Date.now();
       this.wristHistory.push({ x: wristX, time: now });
 
-      // Keep only the last 800ms of movement data
       this.wristHistory = this.wristHistory.filter(p => now - p.time < 800);
 
       if (this.wristHistory.length >= 4) {
@@ -284,18 +277,17 @@ export class GestureRecognitionService implements OnDestroy {
         for (let i = 2; i < this.wristHistory.length; i++) {
           const prevDx = this.wristHistory[i - 1].x - this.wristHistory[i - 2].x;
           const currDx = this.wristHistory[i].x - this.wristHistory[i - 1].x;
-          if (prevDx * currDx < 0 && Math.abs(currDx) > 0.003) {
+          if (prevDx * currDx < 0 && Math.abs(currDx) > 0.005) {
             directionChanges++;
           }
         }
 
-        if (directionChanges >= 2) {
+        if (directionChanges >= 3) {
           this.wristHistory = [];
-          return { label: 'wave', confidence: 0.88 };
+          return { label: 'wave', confidence: 0.92 };
         }
       }
 
-      // Open palm without wave motion — not a recognized gesture
       return { label: 'none', confidence: 0.5 };
     }
 
@@ -310,10 +302,9 @@ export class GestureRecognitionService implements OnDestroy {
     this.activeGesture = 'none';
     this.noneStabilityCount = 0;
     this.wristHistory = [];
+    this.lastWristPos = null;
     this.currentGesture$.next({ label: 'none', confidence: 0 });
   }
-
-  // ─── Utility ───────────────────────────────────────────────────────────────
 
   private loadScript(src: string): Promise<void> {
     return new Promise((resolve, reject) => {

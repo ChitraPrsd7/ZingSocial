@@ -19,19 +19,20 @@ export class GesturePanelComponent implements OnInit, OnDestroy {
 
   isEnabled = false;
   isExpanded = false;
+  isHidden = false;
   isLoading = false;
   status = 'idle';
   currentFps = 0;
-  
+
   // Real-time classification
   currentGestureLabel: GestureLabel = 'none';
   currentConfidence = 0;
-  
+
   // Last verified gesture/action details
   lastGesture = '';
   lastConfidence = 0;
   lastAction = '';
-  
+
   handPresent = false;
 
   private subs: Subscription[] = [];
@@ -42,7 +43,7 @@ export class GesturePanelComponent implements OnInit, OnDestroy {
     private recognitionService: GestureRecognitionService,
     private actionService: GestureActionService,
     private prefService: GesturePreferencesService
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     // 1. Subscribe to camera status changes
@@ -79,7 +80,7 @@ export class GesturePanelComponent implements OnInit, OnDestroy {
       this.recognitionService.gesture$.subscribe(res => {
         this.lastGesture = this.formatGestureLabel(res.gesture);
         this.lastConfidence = res.confidence;
-        
+
         const actionMap = GESTURE_ACTION_MAP[res.gesture as keyof typeof GESTURE_ACTION_MAP];
         if (actionMap) {
           this.lastAction = `${actionMap.emoji} ${actionMap.label}`;
@@ -102,13 +103,19 @@ export class GesturePanelComponent implements OnInit, OnDestroy {
     this.isExpanded = !this.isExpanded;
   }
 
+  toggleHide(): void {
+    this.isHidden = !this.isHidden;
+    if (this.isHidden) {
+      this.isExpanded = false;
+    }
+  }
+
   private loadUserPreferences(): void {
     this.prefService.getPreferences().subscribe({
       next: (prefs) => {
         if (prefs) {
           this.recognitionService.setSettings(prefs.cooldownMs, prefs.confidenceThreshold);
           if (prefs.gestureEnabled) {
-            // Auto start if user previously enabled it
             setTimeout(() => this.startSystem(), 500);
           }
         }
@@ -130,22 +137,12 @@ export class GesturePanelComponent implements OnInit, OnDestroy {
   private async startSystem(): Promise<void> {
     this.isLoading = true;
     try {
-      // 1. Setup Camera Stream
       await this.cameraService.initialize(this.videoRef.nativeElement);
-      
-      // 2. Setup Hand Detection (loads MediaPipe scripts, configures callback)
       await this.handDetectionService.initialize(this.canvasRef.nativeElement);
-      
-      // 3. Setup Gesture Recognition (loads TF.js / CNN if available, sets up landmark processing)
       await this.recognitionService.initialize();
-      
-      // 4. Activate Actions (subscribes to recognized gestures)
       this.actionService.activate();
-      
-      // 5. Start camera frame loop
       this.cameraService.start();
 
-      // Save preference state to database
       this.updateDatabaseState(true);
     } catch (e) {
       console.error('Failed to start ZingMate Gesture Assistant', e);
@@ -169,7 +166,6 @@ export class GesturePanelComponent implements OnInit, OnDestroy {
     this.currentConfidence = 0;
     this.handPresent = false;
 
-    // Save preference state to database
     this.updateDatabaseState(false);
   }
 
@@ -179,8 +175,8 @@ export class GesturePanelComponent implements OnInit, OnDestroy {
         const payload = {
           ...prefs,
           gestureEnabled: enabled,
-          confidenceThreshold: prefs.confidenceThreshold || 0.75,
-          cooldownMs: prefs.cooldownMs || 500,
+          confidenceThreshold: prefs.confidenceThreshold || 0.85,
+          cooldownMs: prefs.cooldownMs || 650,
           scrollSpeed: prefs.scrollSpeed || 400,
           cameraResolution: prefs.cameraResolution || '640x480'
         };
